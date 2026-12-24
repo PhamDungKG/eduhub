@@ -1,0 +1,11 @@
+{
+  "name": "EduHub Phòng thi",
+  "short_name": "Phòng thi",
+  "lang": "vi",
+  "start_url": "./#thi",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#ffffff",
+  "theme_color": "#10223a",
+  "icons": [{ "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }]
+}
