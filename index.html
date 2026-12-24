@@ -169,6 +169,9 @@ button.aib{border:0;cursor:pointer;font:inherit}.aib.low{background:var(--badt);
 .modal.on{display:flex}
 .mbox{background:var(--bg);border-radius:16px;width:min(820px,100%);padding:20px;display:grid;gap:14px;border:1px solid var(--ln)}
 .mbox.w{width:min(1040px,100%)}
+.rost thead th{position:sticky;top:0;background:var(--bg);z-index:1}.rck{display:grid;place-items:center;width:44px;height:44px;margin:-6px;cursor:pointer}.rck input{width:20px;height:20px;margin:0}
+.rost td{vertical-align:middle}.rost .rname{min-width:180px}
+@media(max-width:560px){.rost th,.rost td{padding:6px 3px}.rost input[type=text]{padding:8px 6px}.rost .rstt{min-width:40px}.rost .rsbd{min-width:76px}.rost .rname{min-width:130px}.rost th:nth-child(2){width:46px!important}.rost th:nth-child(3){width:82px!important}.rost th:last-child,.rost td:last-child{display:none}}
 .mbox .hd{margin:0}
 .x{border:0;background:var(--sf);width:40px;height:40px;border-radius:10px;cursor:pointer;font-size:20px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--nav);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
@@ -521,8 +524,9 @@ function makeCodes(S,ex,n,start,shQ,shO){
  }
 }
 /* ---------- phiên bản và nhật ký cập nhật ---------- */
-const APPV='1.13.0';
+const APPV='1.13.1';
 const CHANGES=[
+ {v:'1.13.1',d:'25/12/2026',items:['Danh sách học sinh: cột chọn từng em hoặc chọn hết, giữ Shift để chọn một dãy; xoá các em đã chọn hoặc xoá hết, có hoàn tác','Bảng trống thì dán danh sách là vào bảng ngay, không phải bấm thêm']},
  {v:'1.13.0',d:'25/12/2026',items:['AI soạn câu hỏi, soạn đề: chọn AI và mô hình ngay trong hộp soạn, bấm một nút là chạy và đưa kết quả vào để sửa; khoá Gemini hoặc Claude chỉ dán một lần','Công thức dán từ Gemini, Claude không còn vỡ (\\frac, \\times…), hết báo lỗi "Không tìm thấy JSON"; câu đã lưu bị vỡ công thức được tự chữa','Phân số hiển thị cỡ lớn như sách giáo khoa; phương án tự xếp 4, 2 hoặc 1 cột theo độ dài','Hình minh hoạ hình học, đồ thị hàm số, hình nón, trụ, cầu do phần mềm vẽ theo toạ độ và kiểm tra góc vuông, đoạn bằng nhau trước khi chèn']},
  {v:'1.12.0',d:'25/12/2026',items:['Dạy online và phòng thi: chưa nối máy chủ thì báo rõ và cho nhập khoá tại chỗ, không hiện mã QR mà học sinh không vào được; có dòng trạng thái báo khi học sinh đã vào được từ điện thoại','Thêm danh sách học sinh bằng cách dán từ Excel, Word, Zalo; số báo danh tự đặt theo lớp và số thứ tự (11A3 số 04 là 110304), sửa được từng ô','Xoá lớp học, có hoàn tác','Học sinh: báo rõ do mạng hay do mã, thử lại được ngay; kết thúc buổi học thì máy học sinh cũng được báo']},
  {v:'1.11.2',d:'25/12/2026',items:['Danh sách thí sinh: có file mẫu Excel để dán danh sách lớp vào rồi nạp lại; số báo danh để trống thì tự đánh theo lớp và STT; đọc được cả file có sẵn của trường','Báo cáo điểm Excel trình bày lại: tiêu đề, bảng tóm tắt, tô màu theo mức, làm nổi nội dung cần học lại, nhận xét từng học sinh; thêm trang tổng hợp nội dung cả lớp cần học lại']},
@@ -1497,13 +1501,20 @@ function rosParse(txt,cls,start){
  return out}
 const nmKey=t=>String(t).normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
 function rosOpen(cls){U._ros={cls,rows:(S.students[cls]||[]).map((s,i)=>({stt:s.stt||i+1,sbd:String(s.sbd),name:s.name,o:s}))};
- openM('Danh sách học sinh lớp '+esc(cls),`<label class="f">Dán danh sách từ Excel, Word hoặc Zalo (STT, SBD, họ và tên; thiếu cột SBD cũng được)<textarea id="rostx" rows="4" placeholder="1&#9;Nguyễn Văn An&#10;2&#9;Trần Thị Bình"></textarea></label>
+ openM('Danh sách học sinh lớp '+esc(cls),`<label class="f">Dán danh sách từ Excel, Word hoặc Zalo (STT, SBD, họ và tên; thiếu cột SBD cũng được). Bảng đang trống thì dán là vào bảng luôn<textarea id="rostx" rows="4" placeholder="1&#9;Nguyễn Văn An&#10;2&#9;Trần Thị Bình"></textarea></label>
  <p class="note" style="margin:0">Chưa có SBD thì tự đặt theo lớp và số thứ tự: lớp ${esc(cls)}, số 04 là <b>${esc(sbdOf(cls,4))}</b>. Sửa được từng ô bên dưới.</p>
  <div class="btns"><button class="btn" data-act="rosput" data-v="new">Đưa vào bảng, thay danh sách cũ</button><button class="btn o" data-act="rosput" data-v="add">Thêm vào cuối bảng</button></div>
- <div id="rosbox"></div><div class="err" id="roserr"></div><div class="btns"><button class="btn ac" data-act="rossave">Lưu danh sách</button><button class="btn o" data-act="mclose">Huỷ</button></div>`,true);rosDraw()}
+ <div id="rosbox"></div><div class="err" id="roserr"></div><div class="btns"><button class="btn ac" data-act="rossave">Lưu danh sách</button><button class="btn o" data-act="mclose">Huỷ</button></div>`,true);rosDraw();
+ const tx=$('#rostx');tx.addEventListener('paste',()=>setTimeout(()=>{if(U._ros&&!rosRead().rows.length&&tx.value.trim())A.rosput({dataset:{v:'new'}})},0))}
 function rosDraw(){const R=U._ros,el=$('#rosbox');if(!R||!el)return;
- el.innerHTML=`<div class="hd" style="margin:0 0 6px"><b>${R.rows.length} học sinh</b><div class="btns"><button class="btn sm o" data-act="rosadd">Thêm một em</button><button class="btn sm o" data-act="rossbd">Đặt lại SBD theo số thứ tự</button></div></div>${R.rows.length?`<div class="scroll" style="max-height:42vh;overflow-y:auto"><table><thead><tr><th style="width:80px">STT</th><th style="width:150px">SBD</th><th>Họ và tên</th><th></th></tr></thead><tbody>${R.rows.map((r,i)=>`<tr data-i="${i}"><td><input type="text" inputmode="numeric" class="rstt" value="${esc(r.stt)}" aria-label="Số thứ tự"></td><td><input type="text" class="rsbd" maxlength="10" value="${esc(r.sbd)}" aria-label="Số báo danh"></td><td><input type="text" class="rname" style="min-width:180px" value="${esc(r.name)}" aria-label="Họ và tên"></td><td><button class="btn sm dg" data-act="rosdel" data-v="${i}" aria-label="Xoá ${esc(r.name)}">Xoá</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Chưa có học sinh. Dán danh sách vào ô trên.</div>'}`;
+ el.innerHTML=`<div class="hd" style="margin:0 0 6px"><b id="roscnt"></b><div class="btns"><button class="btn sm dg" data-act="rosdelsel" id="rosdelb" hidden></button>${R.undo?`<button class="btn sm ac" data-act="rosundo">Hoàn tác ${R.undo.t}</button>`:''}<button class="btn sm o" data-act="rosadd">Thêm một em</button><button class="btn sm o" data-act="rossbd">Đặt lại SBD theo số thứ tự</button>${R.rows.length?'<button class="btn sm dg" data-act="rosdelall">Xoá hết</button>':''}</div></div>${R.rows.length?`<div class="scroll" style="max-height:42vh;overflow-y:auto"><table class="rost"><thead><tr><th style="width:44px"><label class="rck"><input type="checkbox" id="rosall" aria-label="Chọn hết"></label></th><th style="width:80px">STT</th><th style="width:150px">SBD</th><th>Họ và tên</th><th></th></tr></thead><tbody>${R.rows.map((r,i)=>`<tr data-i="${i}"><td><label class="rck"><input type="checkbox" class="rsel" ${r.sel?'checked':''} aria-label="Chọn ${esc(r.name)}"></label></td><td><input type="text" inputmode="numeric" class="rstt" value="${esc(r.stt)}" aria-label="Số thứ tự"></td><td><input type="text" class="rsbd" maxlength="10" value="${esc(r.sbd)}" aria-label="Số báo danh"></td><td><input type="text" class="rname" value="${esc(r.name)}" aria-label="Họ và tên"></td><td><button class="btn sm dg" data-act="rosdel" data-v="${i}" aria-label="Xoá ${esc(r.name)}">Xoá</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Chưa có học sinh. Dán danh sách vào ô trên.</div>'}`;
+ let last=-1;const bx=[...el.querySelectorAll('.rsel')],all=$('#rosall');
+ const upd=()=>{const n=R.rows.filter(r=>r.sel).length;$('#roscnt').textContent=R.rows.length+' học sinh'+(n?' · đã chọn '+n:'');const d=$('#rosdelb');d.hidden=!n;d.textContent='Xoá '+n+' em đã chọn';if(all){all.checked=n>0&&n===R.rows.length;all.indeterminate=n>0&&n<R.rows.length}};
+ bx.forEach((x,i)=>x.onclick=e=>{const a=e.shiftKey&&last>=0?Math.min(last,i):i,b=e.shiftKey&&last>=0?Math.max(last,i):i;for(let k=a;k<=b;k++){R.rows[k].sel=x.checked;bx[k].checked=x.checked}last=i;upd()});
+ if(all)all.onclick=()=>{const v=all.checked;R.rows.forEach((r,i)=>{r.sel=v;bx[i].checked=v});upd()};upd();
  el.querySelectorAll('.rstt').forEach(x=>x.onchange=()=>{const tr=x.closest('tr'),r=R.rows[+tr.dataset.i],b=tr.querySelector('.rsbd');const n=parseInt(x.value,10);if(n>0&&b.value.trim()===sbdOf(R.cls,r.stt))b.value=sbdOf(R.cls,n);rosRead()})}
+/* giữ bản trước mỗi lần xoá hoặc thay để hoàn tác ngay trong bảng */
+function rosKeep(t){const R=rosRead();R.undo={t,rows:R.rows.map(r=>({...r,sel:false}))};return R}
 function rosRead(){const R=U._ros;document.querySelectorAll('#rosbox tr[data-i]').forEach(tr=>{const r=R.rows[+tr.dataset.i];r.stt=parseInt(tr.querySelector('.rstt').value,10)||r.stt;r.sbd=tr.querySelector('.rsbd').value.replace(/\s/g,'');r.name=tr.querySelector('.rname').value.replace(/\s+/g,' ').trim()});return R}
 /* danh sách đổi khi đang dạy hoặc đang thi: gửi lại cho học sinh */
 function rosPublish(cls){if(S.lesson?.cls===cls)lessonSnap();S.exams.filter(e=>e.status==='Đang mở'&&e.cls===cls).forEach(e=>{const cur=lsGet('eduhub.room.'+e.pin);if(cur){cur.students=S.students[cls].map(s=>({sbd:s.sbd,name:s.name}));lsSet('eduhub.room.'+e.pin,cur)}CR[e.pin]=0;cloudRoom(e)})}
@@ -2559,11 +2570,14 @@ const A={
    const at=S.classes.findIndex(x=>x.id===c.id);if(at<0)return;const list=S.students[c.name],drop=!used&&!other;S.classes.splice(at,1);if(drop)delete S.students[c.name];act('Xoá lớp '+c.name);save();render();
    toast('Đã xoá lớp '+c.name+'.','Hoàn tác',()=>{S.classes.splice(at,0,c);if(drop&&list&&!S.students[c.name])S.students[c.name]=list;save();render()})},true)},
  ros:b=>rosOpen(b.dataset.v),
- rosput:b=>{const R=rosRead(),add=b.dataset.v==='add';const list=rosParse($('#rostx').value,R.cls,add?Math.max(0,...R.rows.map(r=>r.stt)):0);if(!list.length){$('#roserr').textContent='Chưa đọc được học sinh nào. Mỗi em một dòng, có họ và tên.';return}
-  if(!add)list.forEach(r=>{r.o=R.rows.find(x=>nmKey(x.name)===nmKey(r.name))?.o});R.rows=add?R.rows.concat(list):list;$('#rostx').value='';$('#roserr').textContent='';rosDraw()},
+ rosput:b=>{const R=rosRead(),was=R.rows.length,add=b.dataset.v==='add';const list=rosParse($('#rostx').value,R.cls,add?Math.max(0,...R.rows.map(r=>r.stt)):0);if(!list.length){$('#roserr').textContent='Chưa đọc được học sinh nào. Mỗi em một dòng, có họ và tên.';return}
+  if(was)rosKeep(add?'thêm':'thay danh sách');if(!add)list.forEach(r=>{r.o=R.rows.find(x=>nmKey(x.name)===nmKey(r.name))?.o});R.rows=add?R.rows.concat(list):list;$('#rostx').value='';$('#roserr').textContent='';rosDraw()},
  rosadd:()=>{const R=rosRead();const n=Math.max(0,...R.rows.map(r=>r.stt))+1;R.rows.push({stt:n,sbd:sbdOf(R.cls,n),name:''});rosDraw();const f=[...document.querySelectorAll('#rosbox .rname')].at(-1);f&&f.focus()},
- rosdel:b=>{const R=rosRead();R.rows.splice(+b.dataset.v,1);rosDraw()},
- rossbd:()=>{const R=rosRead();R.rows.forEach(r=>r.sbd=sbdOf(R.cls,r.stt));rosDraw()},
+ rosdel:b=>{const R=rosKeep('xoá');R.rows.splice(+b.dataset.v,1);rosDraw()},
+ rosdelsel:()=>{const R=rosKeep('xoá');R.rows=R.rows.filter(r=>!r.sel);rosDraw()},
+ rosdelall:()=>{const R=rosKeep('xoá hết');R.rows=[];rosDraw()},
+ rosundo:()=>{const R=U._ros;if(!R.undo)return;R.rows=R.undo.rows;R.undo=null;rosDraw()},
+ rossbd:()=>{const R=rosKeep('đặt lại SBD');R.rows.forEach(r=>r.sbd=sbdOf(R.cls,r.stt));rosDraw()},
  rossave:()=>{const err=t=>{$('#roserr').textContent=t};if($('#rostx').value.trim()){err('Ô dán còn nội dung: bấm "Đưa vào bảng" trước, hoặc xoá ô dán.');return}
   const R=rosRead();const rows=R.rows.filter(r=>r.name);const no=rows.find(r=>!r.sbd);if(no){err('Em '+no.name+' chưa có SBD.');return}
   const seen={};for(const r of rows){if(seen[r.sbd]){err('SBD '+r.sbd+' bị trùng: '+seen[r.sbd]+' và '+r.name+'.');return}seen[r.sbd]=r.name}
