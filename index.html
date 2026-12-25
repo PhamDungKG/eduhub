@@ -544,8 +544,9 @@ function makeCodes(S,ex,n,start,shQ,shO){const keep=id=>(S.questions.find(q=>q.i
 /* ---------- phiên bản và nhật ký cập nhật ---------- */
 /* logo: hai trang sách mở tạo chữ E, tia sáng AI là nét giữa */
 const BRAND='<div class="brand"><i><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M9 30.5C9 12 26 6 55 7V17C34 16 22 20 20 30.5Z"/><path fill="#4fb3e8" d="M9 33.5C9 52 26 58 55 57V47C34 48 22 44 20 33.5Z"/><path fill="#ff7a1a" d="M42 17.5Q44.9 29.1 56.5 32Q44.9 34.9 42 46.5Q39.1 34.9 27.5 32Q39.1 29.1 42 17.5Z"/></svg></i>EduHub</div>';
-const APPV='1.19.0';
+const APPV='1.19.1';
 const CHANGES=[
+ {v:'1.19.1',d:'25/12/2026',items:['Soạn theo sách giáo khoa: AI soạn đủ số câu hơn, trích dẫn trong đề ngắn hơn để đỡ tốn Xu']},
  {v:'1.19.0',d:'25/12/2026',items:['Soạn câu hỏi theo sách giáo khoa: nạp PDF sách vào Kho sách, chọn bài, AI chỉ soạn từ các trang của bài đó','Mỗi câu ghi số trang và câu trích trong sách làm căn cứ, bấm Xem trang để đối chiếu; phần mềm tự báo khi trích dẫn không có trong sách','Dùng được cho cả AI soạn câu hỏi và AI soạn nhanh cả đề']},
  {v:'1.18.5',d:'25/12/2026',items:['Ngữ văn mức Vận dụng: cần kèm ảnh trang sách hoặc dán đoạn trích, vì AI tự nghĩ ngữ liệu thì câu hỏi không đạt']},
  {v:'1.18.4',d:'25/12/2026',items:['Ngữ văn: AI chỉ hỏi về tác phẩm cụ thể khi thầy cô kèm ảnh trang sách, để không sai kiến thức','Soát đáp án số kèm đơn vị, phần trăm đúng hơn, đỡ soạn bù thừa và đỡ tốn Xu']},
@@ -1345,10 +1346,10 @@ async function sgkLay(c){const b=c.bk,n=c.p2-c.p1+1;if(!(n>=1)||n>SGKMAX)throw n
 const SGKTINH=['Toán','Vật lí','Hoá học','Sinh học','Khoa học tự nhiên','Tin học'];
 function sgkPr(k,w,n){const im=w.filter(x=>x.im);return`Nguồn kiến thức DUY NHẤT: sách giáo khoa "${k.b.name}"${k.ten?', phần "'+k.ten+'"':''}, trang ${w[0].p} đến ${w[w.length-1].p}, kèm dưới đây.
 - Chỉ hỏi điều có trong các trang này. Định nghĩa, công thức, sự kiện, số liệu, thuật ngữ lấy đúng như sách; sách khác với trí nhớ của bạn thì theo sách.
-- ${SGKTINH.includes(k.b.subj)?'Câu tính toán: tự đặt dữ kiện mới theo đúng dạng bài và công thức của sách, không chép y nguyên bài tập trong sách.':'Không suy ra điều sách không nói. Hỏi về một văn bản thì trích đúng nguyên văn đoạn cần dùng vào đề.'}
+- ${SGKTINH.includes(k.b.subj)?'Câu tính toán: tự đặt dữ kiện mới theo đúng dạng bài và công thức của sách, không chép y nguyên bài tập trong sách.':'Không suy ra điều sách không nói. Hỏi về một văn bản thì chỉ trích đúng nguyên văn một, hai câu cần thiết vào đề, tối đa 40 từ.'}
 - Rải câu hỏi đều các trang; đề không viết "theo sách giáo khoa", "trang", "hình trên"; học sinh không có sách trước mặt.
 - Mỗi câu thêm hai trường: "trang": số trang in trên sách có căn cứ (chỉ số), "can_cu": chép nguyên văn 5 đến 12 từ liền nhau trong trang đó làm căn cứ cho đáp án.
-- Các trang không đủ nội dung cho ${n} câu thì trả ít câu hơn, không bịa thêm.
+- ${+n?`Soạn đủ ${n} câu, mỗi`:'Mỗi'} câu hỏi một ý khác nhau (chi tiết, nhân vật, sự kiện, khái niệm, quan hệ giữa các ý). Chỉ trả ít hơn khi đã hỏi hết ý trong trang, tuyệt đối không bịa thêm.
 ${im.length?'Ảnh kèm theo lần lượt là trang '+im.map(x=>x.p).join(', ')+'.\n':''}${w.filter(x=>x.t).map(x=>`[Trang ${x.p}]\n${x.t}`).join('\n')}
 `}
 /* đối chiếu tại máy, không tốn Xu: trích dẫn AI đưa ra phải có thật trong trang sách */
