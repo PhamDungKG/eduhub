@@ -544,8 +544,9 @@ function makeCodes(S,ex,n,start,shQ,shO){const keep=id=>(S.questions.find(q=>q.i
 /* ---------- phiên bản và nhật ký cập nhật ---------- */
 /* logo: hai trang sách mở tạo chữ E, tia sáng AI là nét giữa */
 const BRAND='<div class="brand"><i><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M9 30.5C9 12 26 6 55 7V17C34 16 22 20 20 30.5Z"/><path fill="#4fb3e8" d="M9 33.5C9 52 26 58 55 57V47C34 48 22 44 20 33.5Z"/><path fill="#ff7a1a" d="M42 17.5Q44.9 29.1 56.5 32Q44.9 34.9 42 46.5Q39.1 34.9 27.5 32Q39.1 29.1 42 17.5Z"/></svg></i>EduHub</div>';
-const APPV='1.18.0';
+const APPV='1.18.1';
 const CHANGES=[
+ {v:'1.18.1',d:'25/12/2026',items:['AI tính nháp ra kết quả trước rồi mới viết câu; phần mềm tự soát đáp án với lời giải, câu nghi sai được soạn bù']},
  {v:'1.18.0',d:'25/12/2026',items:['AI soạn câu hỏi tiết kiệm Xu: cùng số Xu soạn được nhiều câu hơn khoảng 3 lần, và nhanh hơn','Đáp án đúng của câu AI soạn được rải đều A, B, C, D','Lời giải AI viết gọn các bước chính']},
  {v:'1.17.1',d:'25/12/2026',items:['AI soạn câu hỏi: lời giải xuống dòng đúng, không còn chữ \\n; câu cũ bị lỗi này tự được sửa','Bỏ thanh cuộn nhỏ thừa dưới phương án có phân số','Ước tính số câu soạn được với số Xu còn lại sát thực tế hơn; câu vận dụng được soạn 3 câu mỗi đợt để không quá giờ']},
  {v:'1.17.0',d:'25/12/2026',items:['Chấm điểm: trả lời ngắn môn Toán 0,5 điểm mỗi câu, các môn khác 0,25; ma trận theo Công văn 7991 cộng đủ 10 điểm; có chỗ nhập điểm tự luận từng em. Bài Toán đã chấm trước đây giữ thang điểm cũ','Trộn đề: câu có phương án "Cả A và B", "Tất cả các đáp án trên" không bị đảo thứ tự phương án','Phòng thi: mở lại phòng không làm mất phiếu giấy và bài đã nộp; có nút lấy bài nộp muộn; học sinh chỉ thấy "đã gửi" khi máy chủ đã nhận bài','Điểm gửi về từng em sau khi nộp hoặc khi đóng phòng; đáp án không còn gửi xuống máy học sinh','Học sinh: có nút dấu trừ cho bàn phím iPhone, xem được câu tự luận, máy sai giờ vẫn vào thi đúng giờ','Điểm danh theo ngày lưu thật; máy dùng chung có nút đăng xuất và xoá dữ liệu; lớp online gửi dữ liệu lên máy chủ thưa hơn nhiều']},
@@ -1009,7 +1010,7 @@ function parseLoose(t){t=String(t||'').replace(/[\uFEFF\u200B\u200C\u200D\u2060]
  const src=cand.at(-1),st=[...src.matchAll(/[\[{](?=\s*["{\]\[}])/g)].map(m=>m.index).slice(0,40);
  const j=Math.max(src.lastIndexOf('}'),src.lastIndexOf(']'));if(st.length&&j>st[0]){const v=tryP(src.slice(st[0],j+1));if(v!==undefined)return v}
  /* bị cắt giữa chừng hoặc hỏng một chỗ: lấy từng câu còn nguyên */
- const objs=[];let all=0;for(const m of src.matchAll(/\{(?=\s*"(?:dang|muc_do|noi_dung)")/g)){all++;const b=bal(src,m.index);const v=b&&tryP(b);if(v&&v.noi_dung)objs.push(v)}
+ const objs=[];let all=0;for(const m of src.matchAll(/\{(?=\s*"(?:nhap|dang|muc_do|noi_dung)")/g)){all++;const b=bal(src,m.index);const v=b&&tryP(b);if(v&&v.noi_dung)objs.push(v)}
  if(objs.length){parseLoose.cut=all-objs.length;return objs}
  for(const i of st){const b=bal(src,i);const v=b&&tryP(b);if(v!==undefined&&v!=='')return v}
  throw new Error(/[\[{]/.test(t)?'Câu trả lời của AI bị thiếu hoặc bị cắt giữa chừng nên không đọc được câu nào. Chép lại toàn bộ khối mã, hoặc yêu cầu ít câu hơn.':'Câu trả lời chưa có dữ liệu câu hỏi. Chép lại toàn bộ khối mã trong câu trả lời của AI.')}
@@ -1080,15 +1081,21 @@ function cloudCard(){const c=CL.c,on=CL.tOn();
 const aiWaitBox=t=>`<div class="aiwait" role="status"><i></i><div><b>${esc(t)} bằng ${esc(aiName())}</b><div class="sm mu" id="aiprog">AI đang suy nghĩ và giải thử…</div></div>${['gemini','claude'].includes(SAMPLE?'':aiSrc())?'<button class="btn sm o" data-act="aistop" style="margin-left:auto">Dừng</button>':''}</div>`;
 function aiWait(t){openM('AI soạn câu hỏi',aiWaitBox(t)+'<p class="note" style="margin:0">Thường mất từ vài chục giây đến vài phút, vì AI giải lại từng câu trước khi trả lời.</p>')}
 function aiWaitEnd(){if(mbox.querySelector('#aiprog'))closeM()}
+/* soát tại máy, không tốn Xu: 2 = AI tự nhận tính sai giữa chừng; 1 = đáp án TN ngắn (số, công thức) không thấy trong lời giải */
+function aiBad(x){const sol=String(x?.loi_giai||''),nm=t=>String(t).replace(/\\n(?![a-z])/g,' ').replace(/\\[dt]frac/g,'\\frac').replace(/\{,\}/g,',').replace(/\\(?:left|right|displaystyle|quad|[,;:! ])/g,'').replace(/\^\{?\\circ\}?|°/g,'').replace(/−/g,'-').replace(/\\(?:text|mathrm)\s*\{[^}]*\}/g,'').replace(/[\s${}.]/g,'');
+ if(/chỉnh lại|sửa lại|tính lại|làm lại|đổi lại|nhầm|cho đẹp|thử lại với/i.test(sol))return 2;
+ if(!sol||!Array.isArray(x.phuong_an)||x.phuong_an.length!==4)return 0;const o=x.phuong_an['ABCD'.indexOf(String(x.dap_an||'').trim()[0])];if(o==null||!/\d|\\frac|\\sqrt/.test(o))return 0;
+ const c=nm(String(o).replace(/^\s*[A-D]\.\s*/,'').replace(/^(\$[^$]+\$)[^$\d]*$/,'$1')).split('=').pop();if(!c||c.length>22||/[à-ỹđ]|[a-z]{4,}/i.test(c.replace(/\\[a-z]+/gi,'')))return 0;
+ return nm(sol).includes(c)?0:1}
 /* AI chung giới hạn 60 giây mỗi lần gọi: chia thành đợt 10 câu, câu vận dụng 5 câu, đợt sau tránh trùng đợt trước */
-async function genAI(mk,n,imgs,lv){let sz=lv==='VD'?5:10;if(SAMPLE||aiSrc()!=='token')return ai(mk(n),imgs);let out=[];
+async function genAI(mk,n,imgs,lv){let sz=lv==='VD'?5:10;if(SAMPLE||aiSrc()!=='token')return ai(mk(n),imgs);let out=[],bad=[],redo=0;/* câu nghi sai bị bỏ và soạn bù, tối đa 2 lần */
  while(out.length<n){const k=Math.min(sz,n-out.length);const el=document.getElementById('aiprog');if(el&&out.length)el.textContent='Đã xong '+out.length+'/'+n+' câu, đang soạn tiếp…';
-  try{const v=await ai(mk(k)+(out.length?'\nKhông trùng với các câu đã có sau đây:\n'+out.map(x=>'- '+String(x.noi_dung||'').slice(0,160)).join('\n'):''),imgs);const a=Array.isArray(v)?v:v?.cau_hoi||[];if(!a.length)break;out=out.concat(a.slice(0,k))}catch(e){/* quá 60 giây: chia nhỏ đợt rồi thử lại */if(e.code==='SLOW'&&sz>2){sz=Math.ceil(sz/2);continue}if(!out.length)throw e;toast('Mới soạn được '+out.length+'/'+n+' câu: '+e.message);break}}
- return out}
+  try{const v=await ai(mk(k)+(out.length?'\nKhông trùng với các câu đã có sau đây:\n'+out.map(x=>'- '+String(x.noi_dung||'').slice(0,160)).join('\n'):''),imgs);const a=Array.isArray(v)?v:v?.cau_hoi||[];if(!a.length)break;const g=a.slice(0,k).filter(x=>!aiBad(x)||!(bad.push(x)));out=out.concat(g);if(g.length<Math.min(k,a.length)&&++redo>2)break}catch(e){/* quá 60 giây: chia nhỏ đợt rồi thử lại */if(e.code==='SLOW'&&sz>2){sz=Math.ceil(sz/2);continue}if(!out.length)throw e;toast('Mới soạn được '+out.length+'/'+n+' câu: '+e.message);break}}
+ return out.concat(bad.filter(x=>aiBad(x)===1).slice(0,Math.max(0,n-out.length)).map(x=>({...x,_nghi:1})))}
 /* cả đề qua AI chung: mỗi lượt lấy tối đa 10 câu tiếp theo cho tới khi đủ đề */
 async function genPaper(prompt){if(SAMPLE||aiSrc()!=='token')return ai(prompt);let out=[],sz=10;
  for(let k=0;k<10;k++){const el=document.getElementById('aiprog');if(el&&out.length)el.textContent='Đã xong '+out.length+' câu, đang soạn tiếp…';
-  try{const v=await ai(prompt+'\nĐề được soạn làm nhiều lượt. Lượt này chỉ trả về TỐI ĐA '+sz+' câu tiếp theo còn thiếu so với yêu cầu, không trùng câu đã có. Đã đủ số câu thì trả về [].'+(out.length?'\nĐã có '+out.length+' câu:\n'+out.map(x=>'- ['+x.dang+', '+x.muc_do+'] '+String(x.noi_dung||'').slice(0,160)).join('\n'):'\nChưa có câu nào.'));const a=Array.isArray(v)?v:v?.cau_hoi||[];out=out.concat(a);if(a.length<sz)break}catch(e){/* quá 60 giây: chia nhỏ đợt rồi thử lại */if(e.code==='SLOW'&&sz>2){sz=Math.ceil(sz/2);continue}if(!out.length)throw e;toast('Mới soạn được '+out.length+' câu: '+e.message);break}}
+  try{const v=await ai(prompt+'\nĐề được soạn làm nhiều lượt. Lượt này chỉ trả về TỐI ĐA '+sz+' câu tiếp theo còn thiếu so với yêu cầu, không trùng câu đã có. Đã đủ số câu thì trả về [].'+(out.length?'\nĐã có '+out.length+' câu:\n'+out.map(x=>'- ['+x.dang+', '+x.muc_do+'] '+String(x.noi_dung||'').slice(0,160)).join('\n'):'\nChưa có câu nào.'));const a=Array.isArray(v)?v:v?.cau_hoi||[];out=out.concat(a.map(x=>aiBad(x)?{...x,_nghi:1}:x));if(a.length<sz)break}catch(e){/* quá 60 giây: chia nhỏ đợt rồi thử lại */if(e.code==='SLOW'&&sz>2){sz=Math.ceil(sz/2);continue}if(!out.length)throw e;toast('Mới soạn được '+out.length+' câu: '+e.message);break}}
  return out}
 const cutTxt=()=>{const n=parseLoose.cut||0;parseLoose.cut=0;return n?' (bỏ '+n+' câu bị cắt dở)':''};
 /* ---------- AI, tải file, thư viện ---------- */
@@ -1326,7 +1333,7 @@ function localIssues(q,all){
  return is;
 }
 function fromAI(arr,ctx,src){
- return(Array.isArray(arr)?arr:arr?.cau_hoi||[]).map(x=>{let ty=String(x.dang||ctx.type||'TN').toUpperCase();if(ty==='ĐS')ty='DS';if(!TYPE[ty])ty='TN';const lv=String(x.muc_do||ctx.lv||'H').toUpperCase();return{id:uid(),subj:ctx.subj,grade:ctx.grade,t:ctx.t>=0?ctx.t:0,type:ty,lv:LV[lv]?lv:'H',text:tidyAI(x.noi_dung||''),opts:(ty==='TN'||ty==='DS')?(x.phuong_an||[]).slice(0,4).map(s=>tidyAI(s,1).replace(/^\s*([A-D]\.|[a-d]\))\s*/,'')):[],ans:tidyAI(x.dap_an??''),sol:tidyAI(x.loi_giai||''),src,...(x.hinh&&typeof x.hinh==='object'?{_hinh:x.hinh}:{}),at:Date.now(),...(+String(x.diem??'').replace(',','.')>0?{pts:+String(x.diem).replace(',','.')}:{})}}).map(q=>{const a=q.ans.trim().toUpperCase();if(q.type==='TN')q.ans=(a.match(/[ABCD]/)||[''])[0];else if(q.type==='DS'){q.ans=/ĐÚNG|SAI/.test(a)?(a.match(/ĐÚNG|SAI/g)||[]).map(w=>w==='SAI'?'S':'Đ').join(''):a.replace(/D/g,'Đ').replace(/[^ĐS]/g,'');q.ans=q.ans.slice(0,4)}else{q.ans=q.ans.trim();if(q.type==='TLN')q.ans=nTLN(q.ans)}return q}).filter(q=>{const t=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');let ok=!!t(q.text);if(src!=='AI')return ok;
+ return(Array.isArray(arr)?arr:arr?.cau_hoi||[]).map(x=>{let ty=String(x.dang||ctx.type||'TN').toUpperCase();if(ty==='ĐS')ty='DS';if(!TYPE[ty])ty='TN';const lv=String(x.muc_do||ctx.lv||'H').toUpperCase();return{id:uid(),subj:ctx.subj,grade:ctx.grade,t:ctx.t>=0?ctx.t:0,type:ty,lv:LV[lv]?lv:'H',text:tidyAI(x.noi_dung||''),opts:(ty==='TN'||ty==='DS')?(x.phuong_an||[]).slice(0,4).map(s=>tidyAI(s,1).replace(/^\s*([A-D]\.|[a-d]\))\s*/,'')):[],ans:tidyAI(x.dap_an??''),sol:tidyAI(x.loi_giai||''),src,...(x.hinh&&typeof x.hinh==='object'?{_hinh:x.hinh}:{}),...(x._nghi?{fw:'Đáp án và lời giải của câu này có thể chưa khớp nhau. Thầy cô giải lại trước khi dùng.'}:{}),at:Date.now(),...(+String(x.diem??'').replace(',','.')>0?{pts:+String(x.diem).replace(',','.')}:{})}}).map(q=>{const a=q.ans.trim().toUpperCase();if(q.type==='TN')q.ans=(a.match(/[ABCD]/)||[''])[0];else if(q.type==='DS'){q.ans=/ĐÚNG|SAI/.test(a)?(a.match(/ĐÚNG|SAI/g)||[]).map(w=>w==='SAI'?'S':'Đ').join(''):a.replace(/D/g,'Đ').replace(/[^ĐS]/g,'');q.ans=q.ans.slice(0,4)}else{q.ans=q.ans.trim();if(q.type==='TLN')q.ans=nTLN(q.ans)}return q}).filter(q=>{const t=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');let ok=!!t(q.text);if(src!=='AI')return ok;
   if(q.type==='TN')ok=ok&&q.opts.length===4&&q.opts.every(o=>t(o))&&new Set(q.opts.map(t)).size===4&&/^[ABCD]$/.test(q.ans);
   else if(q.type==='DS')ok=ok&&q.opts.length===4&&q.opts.every(o=>t(o))&&/^[ĐS]{4}$/.test(q.ans);
   else if(q.type==='TLN')ok=ok&&okP3(q.ans);
@@ -1343,7 +1350,7 @@ function hinhQ(subj,topic){const t=String(topic??''),any=topic==null,f=k=>any||k
  if(subj==='Toán'){const kg=/không gian|khối|chóp|lăng trụ|hộp/i,tr=/tròn xoay|nón|trụ|cầu|khối|trực quan/i;
   if(f(/hình|tam giác|tứ giác|đường tròn|đa giác|góc|vuông|song song|không gian|đồng dạng|thal|pythag|lượng trong tam|vectơ|toạ độ|tọa độ/i))o.push(HINHD.h);if(f(kg))o.push(HINHD.k);if(f(tr))o.push(HINHD.t);if(f(/hàm số|đồ thị|đạo hàm|tích phân|parabol|bậc hai/i))o.push(HINHD.d)}
  else if(subj==='Vật lí'&&f(/đồ thị|dao động|sóng|chuyển động|động học|khí|nhiệt|dòng điện|từ/i))o.push(HINHD.d);
- return o.length?`Hình minh hoạ: chỉ câu thật sự cần hình mới thêm trường "hinh" để phần mềm vẽ (chữ thường, không LaTeX, không lộ đáp án). Không có "hinh" thì đề không nhắc "hình vẽ", "hình bên".\n${o.join('\n')}\n`:''}
+ return o.length?`Hình minh hoạ: câu hình học và câu đọc đồ thị thêm trường "hinh" ở cuối để phần mềm vẽ, câu khác không thêm (chữ trong hình là chữ thường, không LaTeX, không lộ đáp án). Không có "hinh" thì đề không nhắc "hình vẽ", "hình bên".\n${o.join('\n')}\n`:''}
 /* tính biểu thức hàm số, không dùng eval */
 function fnOf(src){const t=String(src).replace(/^\s*(y|f\(x\))\s*=/,'').replace(/\*\*/g,'^').replace(/[−–]/g,'-').replace(/·|×/g,'*').replace(/²/g,'^2').replace(/³/g,'^3').replace(/π/g,'pi').replace(/\s+/g,'').toLowerCase();let i=0;
  const F={sqrt:Math.sqrt,sin:Math.sin,cos:Math.cos,tan:Math.tan,abs:Math.abs,ln:Math.log,log:Math.log10,exp:Math.exp};
@@ -1438,9 +1445,10 @@ const DANGQ={TN:'- TN: 4 phương án không kèm chữ cái, đúng một phư�
 function aiQ(subj,topic,type,read){return`${read?'':`Quy tắc:
 - Bám yêu cầu cần đạt GDPT 2018 của đúng môn, lớp, chủ đề; thuật ngữ, kí hiệu, đơn vị như sách giáo khoa hiện hành; không dùng kiến thức lớp trên.
 - Mức độ: B nhận biết; H giải thích hoặc tính ít bước; VD nhiều bước hoặc tình huống.
-- Chọn dữ kiện gọn để dễ tính đúng; giải ra đáp án rồi mới viết câu. Không bịa sự kiện, năm, trích dẫn, tác giả; không chắc thì thay bằng câu khác.
+- Làm từng câu theo thứ tự trường: "nhap" là nháp dưới 30 từ, chọn dữ kiện và tính ra kết quả trước (kết quả không gọn thì đổi dữ kiện ngay trong nháp); sau đó mới viết noi_dung, phuong_an, dap_an, loi_giai theo đúng dữ kiện và kết quả cuối của nháp. Câu chỉ hỏi lí thuyết thì "nhap":"".
+-  Không bịa sự kiện, năm, trích dẫn, tác giả; không chắc thì thay bằng câu khác.
 - loi_giai: chỉ nêu các bước chính, tối đa 40 từ, không chép lại đề, không phân tích phương án sai.
-`}Trả về duy nhất một mảng JSON viết liền: [{"dang":"${type||'TN|DS|TLN|TL'}","muc_do":"B|H|VD","noi_dung":"","phuong_an":["","","",""],"dap_an":"","loi_giai":""}]
+`}Trả về duy nhất một mảng JSON viết liền: [{${read?'':'"nhap":"",'}"dang":"${type||'TN|DS|TLN|TL'}","muc_do":"B|H|VD","noi_dung":"","phuong_an":["","","",""],"dap_an":"","loi_giai":""}]
 ${type&&DANGQ[type]?DANGQ[type]:Object.values(DANGQ).join('\n')}
 - Công thức viết LaTeX giữa hai dấu $; trong chuỗi JSON mỗi dấu \\ viết thành hai, ví dụ "$\\\\frac{1}{2}$".
 ${read?'':hinhQ(subj,topic)}`}
