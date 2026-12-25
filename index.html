@@ -544,9 +544,9 @@ function makeCodes(S,ex,n,start,shQ,shO){const keep=id=>(S.questions.find(q=>q.i
 /* ---------- phiên bản và nhật ký cập nhật ---------- */
 /* logo: hai trang sách mở tạo chữ E, tia sáng AI là nét giữa */
 const BRAND='<div class="brand"><i><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M9 30.5C9 12 26 6 55 7V17C34 16 22 20 20 30.5Z"/><path fill="#4fb3e8" d="M9 33.5C9 52 26 58 55 57V47C34 48 22 44 20 33.5Z"/><path fill="#ff7a1a" d="M42 17.5Q44.9 29.1 56.5 32Q44.9 34.9 42 46.5Q39.1 34.9 27.5 32Q39.1 29.1 42 17.5Z"/></svg></i>EduHub</div>';
-const APPV='1.18.1';
+const APPV='1.18.2';
 const CHANGES=[
- {v:'1.18.1',d:'25/12/2026',items:['AI tính nháp ra kết quả trước rồi mới viết câu; phần mềm tự soát đáp án với lời giải, câu nghi sai được soạn bù']},
+ {v:'1.18.2',d:'25/12/2026',items:['AI tính nháp ra kết quả trước rồi mới viết câu, luôn viết phương án đúng trước để không ghi nhầm chữ cái; phần mềm tự soát đáp án với lời giải, câu nghi sai được soạn bù']},
  {v:'1.18.0',d:'25/12/2026',items:['AI soạn câu hỏi tiết kiệm Xu: cùng số Xu soạn được nhiều câu hơn khoảng 3 lần, và nhanh hơn','Đáp án đúng của câu AI soạn được rải đều A, B, C, D','Lời giải AI viết gọn các bước chính']},
  {v:'1.17.1',d:'25/12/2026',items:['AI soạn câu hỏi: lời giải xuống dòng đúng, không còn chữ \\n; câu cũ bị lỗi này tự được sửa','Bỏ thanh cuộn nhỏ thừa dưới phương án có phân số','Ước tính số câu soạn được với số Xu còn lại sát thực tế hơn; câu vận dụng được soạn 3 câu mỗi đợt để không quá giờ']},
  {v:'1.17.0',d:'25/12/2026',items:['Chấm điểm: trả lời ngắn môn Toán 0,5 điểm mỗi câu, các môn khác 0,25; ma trận theo Công văn 7991 cộng đủ 10 điểm; có chỗ nhập điểm tự luận từng em. Bài Toán đã chấm trước đây giữ thang điểm cũ','Trộn đề: câu có phương án "Cả A và B", "Tất cả các đáp án trên" không bị đảo thứ tự phương án','Phòng thi: mở lại phòng không làm mất phiếu giấy và bài đã nộp; có nút lấy bài nộp muộn; học sinh chỉ thấy "đã gửi" khi máy chủ đã nhận bài','Điểm gửi về từng em sau khi nộp hoặc khi đóng phòng; đáp án không còn gửi xuống máy học sinh','Học sinh: có nút dấu trừ cho bàn phím iPhone, xem được câu tự luận, máy sai giờ vẫn vào thi đúng giờ','Điểm danh theo ngày lưu thật; máy dùng chung có nút đăng xuất và xoá dữ liệu; lớp online gửi dữ liệu lên máy chủ thưa hơn nhiều']},
@@ -1028,8 +1028,8 @@ function tidyAI(t,opt){t=healTex(t).replace(/\\\(([\s\S]+?)\\\)/g,(m,a)=>'$'+a.t
 
 /* ---------- ví token AI: AI chạy qua máy chủ, trừ token theo lượng dùng thực tế ---------- */
 const nf=n=>Math.round(+n||0).toLocaleString('vi-VN');
-/* đo trên máy chủ thật 25/12/2026 với yêu cầu rút gọn: 10 câu tốn 6.000 đến 21.000 Xu, trung bình khoảng 11.500 */
-const XU10=12000,EST=[['soạn 10 câu hỏi',XU10],['đọc 1 phiếu không phải mẫu EduHub (2 lượt)',7500],['viết nhận xét SMAS cho 40 học sinh',33000]];
+/* đo trên máy chủ thật 25/12/2026 với yêu cầu rút gọn: 10 câu biết, hiểu tốn khoảng 6.000 đến 12.000 Xu, 10 câu vận dụng 17.000 đến 27.000 */
+const XU10=15000,EST=[['soạn 10 câu hỏi',XU10],['đọc 1 phiếu không phải mẫu EduHub (2 lượt)',7500],['viết nhận xét SMAS cho 40 học sinh',33000]];
 function aiBadge(){if(SAMPLE)return`<span class="aib wbad on"><i></i>AI sẵn sàng</span>`;{const s=aiSrc();if(s==='gemini'||s==='claude'||s==='paste')return`<button class="aib on wbad" data-act="aisrcopen" title="Nguồn AI"><i></i>AI · ${SRCNAME[s]}</button>`;if(!s)return`<button class="aib wbad" data-act="aisrcopen" title="Chọn nguồn AI"><i></i>Chọn nguồn AI</button>`}if(CL.tOn()&&CL.c.ai){return''}return`<span class="aib wbad ${aiReady?'on':''}"><i></i>${HOSTED?'AI qua Gemini':'AI chưa kết nối'}</span>`}
 /* số Xu ở góc phải trên cùng: 1 Xu = 1 token đã quy đổi. Sắp hết = còn dưới 2 lần soạn 10 câu */
 const xuLow=w=>w.bal<(w.min||3000)?2:w.bal<2*XU10?1:0;
@@ -1084,8 +1084,12 @@ function aiWaitEnd(){if(mbox.querySelector('#aiprog'))closeM()}
 /* soát tại máy, không tốn Xu: 2 = AI tự nhận tính sai giữa chừng; 1 = đáp án TN ngắn (số, công thức) không thấy trong lời giải */
 function aiBad(x){const sol=String(x?.loi_giai||''),nm=t=>String(t).replace(/\\n(?![a-z])/g,' ').replace(/\\[dt]frac/g,'\\frac').replace(/\{,\}/g,',').replace(/\\(?:left|right|displaystyle|quad|[,;:! ])/g,'').replace(/\^\{?\\circ\}?|°/g,'').replace(/−/g,'-').replace(/\\(?:text|mathrm)\s*\{[^}]*\}/g,'').replace(/[\s${}.]/g,'');
  if(/chỉnh lại|sửa lại|tính lại|làm lại|đổi lại|nhầm|cho đẹp|thử lại với/i.test(sol))return 2;
- if(!sol||!Array.isArray(x.phuong_an)||x.phuong_an.length!==4)return 0;const o=x.phuong_an['ABCD'.indexOf(String(x.dap_an||'').trim()[0])];if(o==null||!/\d|\\frac|\\sqrt/.test(o))return 0;
- const c=nm(String(o).replace(/^\s*[A-D]\.\s*/,'').replace(/^(\$[^$]+\$)[^$\d]*$/,'$1')).split('=').pop();if(!c||c.length>22||/[à-ỹđ]|[a-z]{4,}/i.test(c.replace(/\\[a-z]+/gi,'')))return 0;
+ if(!sol||!Array.isArray(x.phuong_an)||x.phuong_an.length!==4)return 0;const o=x.phuong_an['ABCD'.indexOf(String(x.dap_an||'').trim()[0])];if(o==null)return 0;
+ const val=t=>nm(String(t).replace(/^\s*[A-D]\.\s*/,'').replace(/^(\$[^$]+\$)[^$\d]*$/,'$1')).split(/=|\\approx/).pop(),end=nm((sol.match(/\$[^$]+\$/g)||[]).pop()||'').split(/=|\\approx|\\Leftrightarrow|\\Rightarrow/).pop();
+ /* kết quả cuối lời giải trùng một phương án khác phương án được chọn */
+ if(end&&val(o)!==end&&x.phuong_an.some(q=>/\$|^\s*-?\d/.test(q)&&val(q)===end))return 1;
+ if(!/\d|\\frac|\\sqrt/.test(o))return 0;
+ const c=val(o);if(!c||c.length>22||/[à-ỹđ]|[a-z]{4,}/i.test(c.replace(/\\[a-z]+/gi,'')))return 0;
  return nm(sol).includes(c)?0:1}
 /* AI chung giới hạn 60 giây mỗi lần gọi: chia thành đợt 10 câu, câu vận dụng 5 câu, đợt sau tránh trùng đợt trước */
 async function genAI(mk,n,imgs,lv){let sz=lv==='VD'?5:10;if(SAMPLE||aiSrc()!=='token')return ai(mk(n),imgs);let out=[],bad=[],redo=0;/* câu nghi sai bị bỏ và soạn bù, tối đa 2 lần */
@@ -1438,7 +1442,7 @@ async function drawFigs(qs){for(const q of qs){const h=q._hinh;delete q._hinh;co
   catch(e){q.fw='Đã bỏ hình AI gửi vì '+(e instanceof TypeError?'mô tả hình không đúng mẫu':e.message)+'. Bấm Sửa để chèn hình khác hoặc sửa lời.'}}
  return qs}
 /* yêu cầu soạn câu hỏi, viết gọn: chỉ gửi quy tắc của dạng câu đang soạn. Chữ AI viết ra tính 5 Xu mỗi token nên lời giải phải ngắn */
-const DANGQ={TN:'- TN: 4 phương án không kèm chữ cái, đúng một phương án đúng, phương án nhiễu là lỗi học sinh hay mắc; dap_an là A, B, C hoặc D.',
+const DANGQ={TN:'- TN: 4 phương án không kèm chữ cái, LUÔN viết phương án đúng ở vị trí đầu tiên và dap_an luôn là "A" (phần mềm tự xáo trộn); 3 phương án sau chắc chắn sai, là lỗi học sinh hay mắc. Không dùng "Cả A và B", "Tất cả đều đúng"; lời giải không nhắc chữ cái phương án.',
  DS:'- DS (Đúng/Sai): phuong_an là 4 ý, mỗi ý đúng hẳn hoặc sai hẳn; dap_an 4 kí tự Đ hoặc S, ví dụ "ĐSĐS".',
  TLN:'- TLN (trả lời ngắn): phuong_an [], dap_an là một số tối đa 4 kí tự kể cả dấu trừ, dấu phẩy (12,5; -0,5; 2024); kết quả lẻ thì đề ghi rõ làm tròn đến hàng nào.',
  TL:'- TL (tự luận): phuong_an [], dap_an là hướng dẫn chấm ngắn; các ý a), b) viết chung trong noi_dung, mỗi ý một dòng; đề có ghi điểm thì thêm "diem":1.5.'};
@@ -1449,7 +1453,7 @@ function aiQ(subj,topic,type,read){return`${read?'':`Quy tắc:
 -  Không bịa sự kiện, năm, trích dẫn, tác giả; không chắc thì thay bằng câu khác.
 - loi_giai: chỉ nêu các bước chính, tối đa 40 từ, không chép lại đề, không phân tích phương án sai.
 `}Trả về duy nhất một mảng JSON viết liền: [{${read?'':'"nhap":"",'}"dang":"${type||'TN|DS|TLN|TL'}","muc_do":"B|H|VD","noi_dung":"","phuong_an":["","","",""],"dap_an":"","loi_giai":""}]
-${type&&DANGQ[type]?DANGQ[type]:Object.values(DANGQ).join('\n')}
+${read?'- TN: 4 phương án không kèm chữ cái, giữ đúng thứ tự trong đề; dap_an là A, B, C hoặc D.\n'+[DANGQ.DS,DANGQ.TLN,DANGQ.TL].join('\n'):DANGQ[type]||Object.values(DANGQ).join('\n')}
 - Công thức viết LaTeX giữa hai dấu $; trong chuỗi JSON mỗi dấu \\ viết thành hai, ví dụ "$\\\\frac{1}{2}$".
 ${read?'':hinhQ(subj,topic)}`}
 
