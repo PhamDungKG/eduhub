@@ -137,7 +137,8 @@ button.aib{border:0;cursor:pointer;font:inherit}.aib.low{background:var(--badt);
 .pdot.ok{color:var(--ok)}.pdot.wa{color:var(--or)}.pdot.bad{color:var(--bad)}
 .tile.pr-off,.tile.pr-none{opacity:.78}.tile.pr-away{box-shadow:inset 0 0 0 2px var(--or)}
 .qmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:8px 0 4px}
-.wt{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--sf);border:1px solid var(--ln);border-left:4px solid var(--ln)}.wt.bad{border-left-color:var(--bad)}.wt.or{border-left-color:var(--or)}.wt ul,.wl{margin:4px 0 0;padding:0;list-style:none;columns:190px;column-gap:18px;font-size:14px}.wt li,.wl li{break-inside:avoid;padding:2px 0}.wt p{margin:4px 0 0}#pubst .chip{white-space:normal;border-radius:12px}
+.tkw{border:1px solid var(--ln);border-radius:12px;overflow:auto;margin:8px 0}#watchsc{max-height:420px}.tk{font-size:14px}.tk thead th{position:sticky;top:0;z-index:1;background:light-dark(#0b5f93,#1d5c8d);color:#fff;border:0;padding:10px}.tk td{padding:8px 10px;vertical-align:top}.tk tbody tr:nth-child(even){background:var(--sf)}.tk tbody tr:last-child td{border-bottom:0}.tk .n{width:3em;text-align:center}.tk td .sm{margin-top:2px}.tkc{display:flex;flex-wrap:wrap;gap:6px}@media(max-width:600px){.tk thead th,.tk td{padding:8px 6px}}
+#pubst .chip{white-space:normal;border-radius:12px}
 .dupw{margin:8px 0 4px;padding:8px 12px;border-radius:10px;background:var(--badt);color:var(--bad);font-size:14px}
 .sendl{display:grid;gap:8px;max-height:52vh;overflow:auto;padding-right:4px}
 .sendr{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;font-size:14px;cursor:pointer}
@@ -179,7 +180,8 @@ button.aib{border:0;cursor:pointer;font:inherit}.aib.low{background:var(--badt);
 .mbox{background:var(--bg);border-radius:16px;width:min(820px,100%);padding:20px;display:grid;gap:14px;border:1px solid var(--ln)}
 .mbox.w{width:min(1040px,100%)}
 .rost thead th{position:sticky;top:0;background:var(--bg);z-index:1}.rck{display:grid;place-items:center;width:44px;height:44px;margin:-6px;cursor:pointer}.rck input{width:20px;height:20px;margin:0}
-.rost td{vertical-align:middle}.rost .rname{min-width:180px}
+.rost td{vertical-align:middle}.rost .rname{min-width:180px}.rost .rtel{min-width:130px}
+.phx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}.phx>p{grid-column:1/-1;margin:0;color:var(--mu)}.phs{display:grid;justify-items:center;gap:4px}.phs>b{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 @media(max-width:560px){.rost th,.rost td{padding:6px 3px}.rost input[type=text]{padding:8px 6px}.rost .rstt{min-width:40px}.rost .rsbd{min-width:76px}.rost .rname{min-width:130px}.rost th:nth-child(2){width:46px!important}.rost th:nth-child(3){width:82px!important}.rost th:last-child,.rost td:last-child{display:none}}
 .mbox .hd{margin:0}
 .x{border:0;background:var(--sf);width:40px;height:40px;border-radius:10px;cursor:pointer;font-size:20px}
@@ -598,9 +600,12 @@ function makeCodes(S,ex,n,start,shQ,shO){const keep=id=>(S.questions.find(q=>q.i
 /* ---------- phiên bản và nhật ký cập nhật ---------- */
 /* logo: hai trang sách mở tạo chữ E, tia sáng AI là nét giữa */
 const BRAND='<div class="brand"><i><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M9 30.5C9 12 26 6 55 7V17C34 16 22 20 20 30.5Z"/><path fill="#4fb3e8" d="M9 33.5C9 52 26 58 55 57V47C34 48 22 44 20 33.5Z"/><path fill="#ff7a1a" d="M42 17.5Q44.9 29.1 56.5 32Q44.9 34.9 42 46.5Q39.1 34.9 27.5 32Q39.1 29.1 42 17.5Z"/></svg></i>EduHub</div>';
-const APPV='1.21.0';
+const APPV='1.23.0';
 const CHANGES=[
- {v:'1.21.0',d:'27/12/2026',items:['Giám sát phòng thi báo rõ em nào chưa vào, vắng, đã vào mà chưa bắt đầu, và em nào đang gặp lỗi','Báo cả khi có em gõ số báo danh không có trong lớp; đóng phòng xong có danh sách em không có bài kèm lý do']},
+ {v:'1.23.0',d:'27/12/2026',items:['Giám sát phòng thi báo rõ em nào chưa vào, vắng, đã vào mà chưa bắt đầu, và em nào đang gặp lỗi','Báo cả khi có em gõ số báo danh không có trong lớp; đóng phòng xong có bảng thống kê em không có bài kèm lý do']},
+ {v:'1.22.2',d:'27/12/2026',items:['Phụ huynh có hai con dùng chung một số điện thoại: trang chỉ hỏi năm sinh rồi hiện đúng em đó']},
+ {v:'1.22.1',d:'27/12/2026',items:['Phụ huynh tra cứu kết quả chỉ cần số điện thoại; muốn hỏi thêm ngày sinh của con thì bật ở cuối trang Chấm bài']},
+ {v:'1.22.0',d:'27/12/2026',items:['Phụ huynh tra cứu kết quả kiểm tra bằng số điện thoại, không cần tài khoản; mỗi lần tra chỉ hiện một học sinh. Bật ở cuối trang Chấm bài','Danh sách học sinh có thêm cột số điện thoại phụ huynh: gõ tay, dán từ Excel, Zalo hoặc nạp từ file mẫu']},
  {v:'1.20.0',d:'27/12/2026',items:['Giao diện mới: hình minh hoạ đồ dùng học tập ở mỗi trang, mỗi mục một màu riêng, lối tắt lớn ở Tổng quan','Điện thoại: thanh dưới gọn còn 5 ô, các mục khác nằm trong Thêm; trang đăng nhập và trang vào phòng thi gọn hơn','Chữ nhỏ nhất 13px, tiêu đề giãn dòng để không dính dấu tiếng Việt; chữ trên nền màu đậm hơn, dễ đọc cả ở chế độ tối']},
  {v:'1.19.1',d:'25/12/2026',items:['Soạn theo sách giáo khoa: AI soạn đủ số câu hơn, trích dẫn trong đề ngắn hơn để đỡ tốn Xu']},
  {v:'1.19.0',d:'25/12/2026',items:['Soạn câu hỏi theo sách giáo khoa: nạp PDF sách vào Kho sách, chọn bài, AI chỉ soạn từ các trang của bài đó','Mỗi câu ghi số trang và câu trích trong sách làm căn cứ, bấm Xem trang để đối chiếu; phần mềm tự báo khi trích dẫn không có trong sách','Dùng được cho cả AI soạn câu hỏi và AI soạn nhanh cả đề']},
@@ -664,7 +669,7 @@ const ARTF='https://claude.ai/artifact/RL5cXZ2PsRczLDywwXhp1W';
 const baseUrl=()=>window.__EH_EXEC?window.__EH_EXEC:(HOSTED?location.origin+location.pathname:ARTF)+(CL.on()&&CL.url!==EDUHUB_API?'?api='+encodeURIComponent(CL.url):'');
 let BASE=baseUrl();
 const stuLink=(k,pin)=>window.__EH_EXEC?window.__EH_EXEC+'?'+k+'='+pin:BASE+'#'+k+'-'+pin;
-const isStu=()=>/^#(thi|hoc)(-\d{6})?$/.test(location.hash);
+const isStu=()=>/^#((thi|hoc)(-\d{6})?|phuhuynh)$/.test(location.hash);
 const LMEM={};/* trình duyệt chặn hoặc hết bộ nhớ: giữ tạm trong trang để học sinh vẫn vào được phòng */
 const lsGet=k=>{if(k in LMEM)return JSON.parse(LMEM[k]);try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
 const lsSet=(k,v)=>{const t=JSON.stringify(v);try{localStorage.setItem(k,t);delete LMEM[k]}catch(e){LMEM[k]=t}};
@@ -839,7 +844,7 @@ async function cloudPush(force){if(!CL.tOn()||isStu())return;if(!force&&!CL.c.ve
  try{let r=await api('state.put',{base:CL.c.ver||0,force:!!force,data},1);
   for(let k=0;r.conflict&&k<2;k++){const g=await api('state.get',{},1);let srv=null;try{srv=JSON.parse(g.data||'null')}catch(e){}if(!srv||srv.v!==1)break;useState(mergeState(S,srv,lsGet('eduhub.base')));syncBase(srv);merged=1;data=JSON.stringify(S);r=await api('state.put',{base:g.ver,data},1)}
   if(r.conflict){U.cs='Drive có bản mới hơn';toast('Trên Google Drive có bản mới hơn do máy khác lưu.','Tải về',()=>cloudPull(true))}
-  else{cloudLast=data;syncBase(JSON.parse(data));CL.set({ver:r.ver,dirty:0,at:Date.now()});U.cs='Đã lưu lên Drive lúc '+fT(Date.now()).slice(0,5);if(merged){render();toast('Đã gộp thay đổi của máy này với thay đổi mới trên Drive.')}}}
+  else{cloudLast=data;syncBase(JSON.parse(data));CL.set({ver:r.ver,dirty:0,at:Date.now()});U.cs='Đã lưu lên Drive lúc '+fT(Date.now()).slice(0,5);phLater();if(merged){render();toast('Đã gộp thay đổi của máy này với thay đổi mới trên Drive.')}}}
  catch(e){U.cs='Chưa lưu được lên Drive';if(force)toast(e.message)}finally{cloudBusy=0;cloudBadge()}}
 let pulling=0;async function cloudPull(force){if(!CL.tOn()||isStu()||pulling||(cloudBusy&&!force))return;pulling=1;try{await cloudPull0(force)}finally{pulling=0}}
 async function cloudPull0(force){
@@ -864,9 +869,9 @@ function keepLive(old){let n=0;const cls=c=>{if(!S.students[c]?.length&&old.stud
 /* số báo danh mặc định = khối + số lớp + số thứ tự, mỗi phần 2 chữ số: 11A3 số 4 → 110304 */
 function sbdOf(cls,stt){const m=String(cls).match(/(\d{1,2})(?:\D+(\d{1,2}))?/);return(m?pad(m[1])+pad(m[2]||0):'')+pad(stt)}
 async function cloudListsGet(){const r=await api('lists.get',{},1);const L=r.lists||{};const cs=Object.keys(L);if(!cs.length){toast('Trang DanhSach trên Google Sheets đang trống.');return}
- let n=0;cs.forEach(c=>{S.students[c]=L[c].map((x,i)=>({stt:+x.stt||i+1,sbd:String(x.sbd||sbdOf(c,+x.stt||i+1)),ma:x.ma||'',name:x.name,dob:x.dob||''}));n+=L[c].length;if(!S.classes.some(k=>k.name===c))U.newCls=(U.newCls||[]).concat(c)});
+ let n=0;const old={...S.students};cs.forEach(c=>{S.students[c]=L[c].map((x,i)=>({stt:+x.stt||i+1,sbd:String(x.sbd||sbdOf(c,+x.stt||i+1)),ma:x.ma||'',name:x.name,dob:x.dob||'',tel:x.tel!=null?telFix(x.tel):old[c]?.find(o=>nmKey(o.name)===nmKey(x.name))?.tel||''}));n+=L[c].length;if(!S.classes.some(k=>k.name===c))U.newCls=(U.newCls||[]).concat(c)});
  save();render();toast('Đã lấy '+cs.length+' lớp, '+n+' học sinh từ Google Sheets.')}
-async function cloudListsPut(){const L={};Object.keys(S.students).forEach(c=>L[c]=(S.students[c]||[]).map((x,i)=>({stt:x.stt||i+1,ma:x.ma||'',name:x.name,dob:x.dob||'',sbd:x.sbd||''})));const r=await api('lists.put',{lists:L},1);toast('Đã đưa '+r.n+' học sinh lên trang DanhSach.')}
+async function cloudListsPut(){const L={};Object.keys(S.students).forEach(c=>L[c]=(S.students[c]||[]).map((x,i)=>({stt:x.stt||i+1,ma:x.ma||'',name:x.name,dob:x.dob||'',sbd:x.sbd||'',tel:x.tel||''})));const r=await api('lists.put',{lists:L},1);toast('Đã đưa '+r.n+' học sinh lên trang DanhSach.')}
 /* ngân hàng câu hỏi ⇄ trang NganHang */
 function qRow(q){const tp=topsOf(q.subj,q.grade)[q.t]||'';const o=q.opts||[];return[q.id,q.subj,q.grade,tp,q.type,q.lv,q.text,o[0]||'',o[1]||'',o[2]||'',o[3]||'',q.ans==null?'':String(q.ans),q.sol||'',q.pts||'',q.src||'']}
 const TYPEK=v=>{v=String(v||'').trim();if(TYPE[v])return v;const k=Object.keys(TYPE).find(x=>TYPE[x].toLowerCase()===v.toLowerCase());return k||''};
@@ -890,7 +895,7 @@ function pubSet(pin,st,msg){PUB[pin]={st,msg:msg||''};const el=document.getEleme
 function pubHtml(pin){const p=PUB[pin]||{st:'wait'};return`<div id="pubst" data-pin="${pin}" class="${p.st==='err'?'dupw':'sm'}" role="status">${p.st==='ok'?'<span class="chip ok">Đã lên máy chủ: học sinh vào được từ điện thoại</span>':p.st==='err'?`<b>Học sinh chưa vào được.</b> ${esc(p.msg)} <button class="btn sm o" data-act="pubretry">Thử lại</button>`:'<span class="chip wa">Đang đưa lên máy chủ, chờ vài giây rồi hãy cho học sinh quét</span>'}</div>`}
 const netNeed=what=>`<div class="dupw netneed"><b>Học sinh chưa vào được bằng điện thoại.</b> Trình duyệt này chưa nối máy chủ EduHub nên ${what} chỉ nằm trên máy này. Đăng nhập máy chủ một lần là xong. <button class="btn sm ac" data-act="ehlogin">Nối máy chủ</button></div>`;
 const qrOff='<span class="sm mu" style="text-align:center">Mã QR hiện sau khi nối máy chủ</span>';
-const srvInfo=r=>({ai:!!r.ai,login:r.login||0});
+const srvInfo=r=>({ai:!!r.ai,login:r.login||0,...('ph' in r||'ver' in r?{ph:r.ph||0}:{})});
 async function cloudJoin(key){const r=await api('ping',{key});if(!r.who)throw new Error('Khoá giáo viên không đúng.');if(r.who.status!=='Đã duyệt')throw new Error('Tài khoản '+String(r.who.status).toLowerCase()+'. Nhờ quản trị đổi thành "Đã duyệt" trên trang TaiKhoan.');
  CL.set({key,...srvInfo(r),unit:r.who.unit||'',...(CL.c.unit!=null&&CL.c.unit!==(r.who.unit||'')?{ver:0,dirty:0}:{})});U.cs='Đã kết nối';aiReady=!!SAMPLE||HOSTED||!!r.ai;if(r.ai)AIS.set({src:'auto'});return r.who}
 function pubAll(){if(!CL.tOn()||isStu())return;Object.keys(CR).forEach(k=>delete CR[k]);if(S.lesson)lessonSnap();S.exams.filter(e=>e.status==='Đang mở'&&e.pin).forEach(writeRoom)}
@@ -1662,7 +1667,7 @@ function render(){
  {const h=location.hash.slice(1);let m;
   if(m=h.match(/^thi-(\d{6})$/))return stuExam(m[1]);
   if(m=h.match(/^hoc-(\d{6})$/))return stuLesson(m[1]);
-  if(h==='thi'||h==='hoc')return stuJoin(h);}
+  if(h==='thi'||h==='hoc')return stuJoin(h);if(h==='phuhuynh')return phPage()}
  if(!S.me||!meU())return renderLogin();
  const r=route(),u=meU();
  const items=NAV.filter(n=>!n[3]||u.role==='admin');
@@ -1706,7 +1711,8 @@ function renderLogin(){
  const f=LS.mode==='in'?(LS.otp?`<form id="fotp"><h2 style="font-size:26px">Xác thực hai lớp</h2><p class="mu sm" style="margin:0">Nhập mã 6 số từ ứng dụng xác thực. Mã của bản mẫu: <b>246810</b></p><label class="f">Mã xác thực<input type="text" id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><div class="err">${esc(LS.err)}</div><button class="btn ac">Xác nhận</button><button type="button" class="btn o" data-act="lback">Quay lại</button></form>`:
  `<form id="flog"><h2 style="font-size:28px">Đăng nhập</h2>${CL.on()&&CL.c.login?'<button type="button" class="btn ac" data-act="ehlogin">Đăng nhập bằng email, nhận mã 6 số</button>':''}${CL.on()&&CL.c.login?'<div class="mu sm" style="text-align:center">hoặc bằng mật khẩu</div>':''}<label class="f">Email<input type="email" id="lem" autocomplete="username" required></label><label class="f">Mật khẩu<input type="password" id="lpw" autocomplete="current-password" required></label><label class="ck"><input type="checkbox" id="lrem" checked>Ghi nhớ thiết bị này 30 ngày</label><div class="err">${esc(LS.err)}</div><button class="btn">Đăng nhập</button><p class="sm" style="margin:0">Chưa có tài khoản? <a href="#" data-act="lreg">Đăng ký và chờ duyệt</a></p></form>
  ${CL.tOn()?'':'<div class="demo"><b>Tài khoản dùng thử</b> (mật khẩu 123456)<br><button data-act="fill" data-e="dung.pv@ntt1.edu.vn">dung.pv@ntt1.edu.vn</button> · giáo viên<br><button data-act="fill" data-e="admin@ntt1.edu.vn">admin@ntt1.edu.vn</button> · quản trị, có xác thực hai lớp<br><button data-act="fill" data-e="khoa.tm@ntt1.edu.vn">khoa.tm@ntt1.edu.vn</button> · đang chờ duyệt</div>'}
- <div class="demo"><b>Học sinh</b> không cần tài khoản<div class="btns" style="margin-top:8px"><a class="btn sm ac" href="#thi">Vào phòng thi</a><a class="btn sm o" href="#hoc">Vào lớp học tương tác</a></div></div>`):
+ <div class="demo"><b>Học sinh</b> không cần tài khoản<div class="btns" style="margin-top:8px"><a class="btn sm ac" href="#thi">Vào phòng thi</a><a class="btn sm o" href="#hoc">Vào lớp học tương tác</a></div></div>
+ <div class="demo"><b>Phụ huynh</b> xem kết quả của con bằng số điện thoại<div class="btns" style="margin-top:8px"><a class="btn sm" href="#phuhuynh">Tra cứu kết quả</a></div></div>`):
  `<form id="freg"><h2 style="font-size:28px">Đăng ký tài khoản</h2><p class="mu sm" style="margin:0">Tài khoản dùng được sau khi Quản trị viên duyệt.</p><label class="f">Họ và tên<input type="text" id="rnm" required></label><label class="f">Email<input type="email" id="rem" required></label><label class="f">Mật khẩu (ít nhất 8 ký tự)<input type="password" id="rpw" minlength="8" required></label><div class="fr"><label class="f">Tổ chuyên môn<select id="rgr"><option>Tổ Toán – Tin</option><option>Tổ Lí – Hoá</option><option>Tổ Văn</option><option>Tổ Ngoại ngữ</option><option>Tổ Sử – Địa – GDKT&amp;PL</option></select></label><label class="f">Môn dạy<select id="rsb">${ALLSUBJ.map(s=>`<option>${s}</option>`).join('')}</select></label></div><label class="f">Điện thoại hoặc Zalo<input type="text" id="rph" inputmode="tel"></label><div class="err">${esc(LS.err)}</div><button class="btn ac">Gửi đăng ký</button><button type="button" class="btn o" data-act="lback">Đã có tài khoản</button></form>`;
  app.innerHTML=`<div class="login"><section class="lpic"><div>${BRAND}<h1>Soạn đề, kiểm tra, chấm và vào điểm trong một buổi</h1><p>EduHub gom dạy online, ngân hàng đề, chấm phiếu trắc nghiệm và nhập điểm SMAS vào một nơi cho giáo viên THPT.</p></div>${loginPic()}${scene('home')}<p class="sm" style="margin:0">${CL.tOn()?'Dữ liệu lưu trên máy này và trên Google Drive của trường.':'Chưa nối máy chủ thì dữ liệu mẫu chỉ nằm trong trình duyệt này.'}</p></section><section class="lform"><div style="display:flex;justify-content:flex-end">${clk().replace('class="clk"','class="clk" style="position:static"')}</div>${f}</section></div>`;
  const fl=$('#flog');if(fl)fl.onsubmit=e=>{e.preventDefault();doLogin($('#lem').value.trim().toLowerCase(),$('#lpw').value)};
@@ -1808,28 +1814,29 @@ function vTeach(){
 function rosParse(txt,cls,start){
  const lines=String(txt).normalize('NFC').replace(/\r/g,'').split('\n').filter(l=>l.trim());
  const cells=l=>(/\t/.test(l)?l.split('\t'):/[;|]/.test(l)?l.split(/[;|]/):/\S\s{2,}\S/.test(l)?l.trim().split(/\s{2,}/):/,/.test(l)?l.split(','):[l]).map(c=>c.trim());
- const HD={stt:/^(stt|tt|số\s*tt|số thứ tự)\.?$/i,sbd:/(số báo danh|^sbd)/i,name:/^(họ\s*(và|&|,)?\s*tên|tên học sinh|học sinh)/i,ho:/^họ(\s*(và)?\s*(chữ|tên)?\s*(đệm|lót))?$/i,ten:/^tên$/i,dob:/(ngày.*sinh|năm sinh)/i,ma:/^mã/i};
+ const HD={stt:/^(stt|tt|số\s*tt|số thứ tự)\.?$/i,sbd:/(số báo danh|^sbd)/i,name:/^(họ\s*(và|&|,)?\s*tên|tên học sinh|học sinh)/i,ho:/^họ(\s*(và)?\s*(chữ|tên)?\s*(đệm|lót))?$/i,ten:/^tên$/i,dob:/(ngày.*sinh|năm sinh)/i,ma:/^mã/i,tel:TELHD};
  let H=null,from=0;for(let i=0;i<Math.min(lines.length,15);i++){const c=cells(lines[i]);const h={};c.forEach((x,j)=>{const k=Object.keys(HD).find(k=>!(k in h)&&HD[k].test(x));if(k)h[k]=j});if(('name'in h||'ho'in h)&&Object.keys(h).length>1||c.length===1&&'name'in h){H=h;H.n=c;from=i+1;break}}
  const isD=x=>/^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(x),out=[];let next=start||0;
- for(const l of lines.slice(from)){const c=cells(l);let stt=null,sbd='',name='',dob='',ma='';
-  if(H&&c.length>1){const g=k=>k in H?c[H[k]]||'':'';stt=g('stt');sbd=g('sbd');dob=g('dob');ma=g('ma');
+ for(const l of lines.slice(from)){const c=cells(l);let stt=null,sbd='',name='',dob='',ma='',tel='';
+  if(H&&c.length>1){const g=k=>k in H?c[H[k]]||'':'';stt=g('stt');sbd=g('sbd');dob=g('dob');ma=g('ma');tel=g('tel');
    if('name'in H){name=g('name');if(H.n[H.name+1]===''&&/^\p{L}+$/u.test(c[H.name+1]||''))name+=' '+c[H.name+1]}else name=g('ho')+' '+g('ten')}
   else{if(/^(danh sách|sở |trường |lớp |năm học|tổng)/i.test(l.trim()))continue;const T=[];
-   for(let x of c){let m;if(stt==null&&(m=x.match(/^(\d{1,3})\s*[.):-]?\s+(\D.*|\d{4,10}\s+\D.*)$/))){stt=m[1];x=m[2]}if(!sbd&&(m=x.match(/^(\d{4,10})\s+(\D.*)$/))){sbd=m[1];x=m[2]}
+   for(let x of c){let m;if(m=x.match(/^(.*?)\s*((?:\+?84|0)\d[\d .]{7,12})$/)){const f=telFix(m[2]);if(TELOK.test(f)&&(!m[1]||/\p{L}/u.test(m[1]))){tel=tel?tel+', '+f:f;x=m[1].replace(/[\s,:;-]+$/,'');if(!x)continue}}
+    if(stt==null&&(m=x.match(/^(\d{1,3})\s*[.):-]?\s+(\D.*|\d{4,10}\s+\D.*)$/))){stt=m[1];x=m[2]}if(!sbd&&(m=x.match(/^(\d{4,10})\s+(\D.*)$/))){sbd=m[1];x=m[2]}
     if(!x||x.toLowerCase()===String(cls).toLowerCase()||/^(nam|nữ|x)$/i.test(x))continue;if(isD(x))dob=x;else if(/^\d{1,3}\.?$/.test(x)){if(stt==null)stt=x}else if(/^\d{4,10}$/.test(x)){if(!sbd)sbd=x;else ma=ma||x}else if(/^[A-Za-z]{1,5}\d{3,}$/.test(x))ma=ma||x;else if(/\p{L}/u.test(x))T.push(x)}
    name=T[0]||'';if(T[1]&&/^\p{L}+$/u.test(T[1]))name+=' '+T[1]}
   name=name.replace(/\s+/g,' ').trim();if(!/\p{L}/u.test(name))continue;
-  const n=parseInt(stt,10);next=n>0?n:next+1;sbd=String(sbd).replace(/\s/g,'');out.push({stt:next,sbd:sbd||sbdOf(cls,next),name,dob,ma})}
+  const n=parseInt(stt,10);next=n>0?n:next+1;sbd=String(sbd).replace(/\s/g,'');out.push({stt:next,sbd:sbd||sbdOf(cls,next),name,dob,ma,tel:telFix(tel)})}
  return out}
 const nmKey=t=>String(t).normalize('NFC').toLowerCase().replace(/\s+/g,' ').trim();
-function rosOpen(cls){U._ros={cls,rows:(S.students[cls]||[]).map((s,i)=>({stt:s.stt||i+1,sbd:String(s.sbd),name:s.name,o:s}))};
- openM('Danh sách học sinh lớp '+esc(cls),`<label class="f">Dán danh sách từ Excel, Word hoặc Zalo (STT, SBD, họ và tên; thiếu cột SBD cũng được). Bảng đang trống thì dán là vào bảng luôn<textarea id="rostx" rows="4" placeholder="1&#9;Nguyễn Văn An&#10;2&#9;Trần Thị Bình"></textarea></label>
+function rosOpen(cls){U._ros={cls,rows:(S.students[cls]||[]).map((s,i)=>({stt:s.stt||i+1,sbd:String(s.sbd),name:s.name,tel:s.tel||'',o:s}))};
+ openM('Danh sách học sinh lớp '+esc(cls),`<label class="f">Dán danh sách từ Excel, Word hoặc Zalo (STT, SBD, họ và tên, số điện thoại phụ huynh; thiếu cột SBD hoặc điện thoại cũng được). Bảng đang trống thì dán là vào bảng luôn<textarea id="rostx" rows="4" placeholder="1&#9;Nguyễn Văn An&#10;2&#9;Trần Thị Bình"></textarea></label>
  <p class="note" style="margin:0">Chưa có SBD thì tự đặt theo lớp và số thứ tự: lớp ${esc(cls)}, số 04 là <b>${esc(sbdOf(cls,4))}</b>. Sửa được từng ô bên dưới.</p>
  <div class="btns"><button class="btn" data-act="rosput" data-v="new">Đưa vào bảng, thay danh sách cũ</button><button class="btn o" data-act="rosput" data-v="add">Thêm vào cuối bảng</button></div>
  <div id="rosbox"></div><div class="err" id="roserr"></div><div class="btns"><button class="btn ac" data-act="rossave">Lưu danh sách</button><button class="btn o" data-act="mclose">Huỷ</button></div>`,true);rosDraw();
  const tx=$('#rostx');tx.addEventListener('paste',()=>setTimeout(()=>{if(U._ros&&!rosRead().rows.length&&tx.value.trim())A.rosput({dataset:{v:'new'}})},0))}
 function rosDraw(){const R=U._ros,el=$('#rosbox');if(!R||!el)return;
- el.innerHTML=`<div class="hd" style="margin:0 0 6px"><b id="roscnt"></b><div class="btns"><button class="btn sm dg" data-act="rosdelsel" id="rosdelb" hidden></button>${R.undo?`<button class="btn sm ac" data-act="rosundo">Hoàn tác ${R.undo.t}</button>`:''}<button class="btn sm o" data-act="rosadd">Thêm một em</button><button class="btn sm o" data-act="rossbd">Đặt lại SBD theo số thứ tự</button>${R.rows.length?'<button class="btn sm dg" data-act="rosdelall">Xoá hết</button>':''}</div></div>${R.rows.length?`<div class="scroll" style="max-height:42vh;overflow-y:auto"><table class="rost"><thead><tr><th style="width:44px"><label class="rck"><input type="checkbox" id="rosall" aria-label="Chọn hết"></label></th><th style="width:80px">STT</th><th style="width:150px">SBD</th><th>Họ và tên</th><th></th></tr></thead><tbody>${R.rows.map((r,i)=>`<tr data-i="${i}"><td><label class="rck"><input type="checkbox" class="rsel" ${r.sel?'checked':''} aria-label="Chọn ${esc(r.name)}"></label></td><td><input type="text" inputmode="numeric" class="rstt" value="${esc(r.stt)}" aria-label="Số thứ tự"></td><td><input type="text" class="rsbd" maxlength="10" value="${esc(r.sbd)}" aria-label="Số báo danh"></td><td><input type="text" class="rname" value="${esc(r.name)}" aria-label="Họ và tên"></td><td><button class="btn sm dg" data-act="rosdel" data-v="${i}" aria-label="Xoá ${esc(r.name)}">Xoá</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Chưa có học sinh. Dán danh sách vào ô trên.</div>'}`;
+ el.innerHTML=`<div class="hd" style="margin:0 0 6px"><b id="roscnt"></b><div class="btns"><button class="btn sm dg" data-act="rosdelsel" id="rosdelb" hidden></button>${R.undo?`<button class="btn sm ac" data-act="rosundo">Hoàn tác ${R.undo.t}</button>`:''}<button class="btn sm o" data-act="rosadd">Thêm một em</button><button class="btn sm o" data-act="rossbd">Đặt lại SBD theo số thứ tự</button>${R.rows.length?'<button class="btn sm dg" data-act="rosdelall">Xoá hết</button>':''}</div></div>${R.rows.length?`<div class="scroll" style="max-height:42vh;overflow-y:auto"><table class="rost"><thead><tr><th style="width:44px"><label class="rck"><input type="checkbox" id="rosall" aria-label="Chọn hết"></label></th><th style="width:80px">STT</th><th style="width:150px">SBD</th><th>Họ và tên</th><th>SĐT phụ huynh</th><th></th></tr></thead><tbody>${R.rows.map((r,i)=>`<tr data-i="${i}"><td><label class="rck"><input type="checkbox" class="rsel" ${r.sel?'checked':''} aria-label="Chọn ${esc(r.name)}"></label></td><td><input type="text" inputmode="numeric" class="rstt" value="${esc(r.stt)}" aria-label="Số thứ tự"></td><td><input type="text" class="rsbd" maxlength="10" value="${esc(r.sbd)}" aria-label="Số báo danh"></td><td><input type="text" class="rname" value="${esc(r.name)}" aria-label="Họ và tên"></td><td><input type="text" inputmode="tel" class="rtel" maxlength="40" value="${esc(r.tel||'')}" aria-label="Số điện thoại phụ huynh"></td><td><button class="btn sm dg" data-act="rosdel" data-v="${i}" aria-label="Xoá ${esc(r.name)}">Xoá</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Chưa có học sinh. Dán danh sách vào ô trên.</div>'}`;
  let last=-1;const bx=[...el.querySelectorAll('.rsel')],all=$('#rosall');
  const upd=()=>{const n=R.rows.filter(r=>r.sel).length;$('#roscnt').textContent=R.rows.length+' học sinh'+(n?' · đã chọn '+n:'');const d=$('#rosdelb');d.hidden=!n;d.textContent='Xoá '+n+' em đã chọn';if(all){all.checked=n>0&&n===R.rows.length;all.indeterminate=n>0&&n<R.rows.length}};
  bx.forEach((x,i)=>x.onclick=e=>{const a=e.shiftKey&&last>=0?Math.min(last,i):i,b=e.shiftKey&&last>=0?Math.max(last,i):i;for(let k=a;k<=b;k++){R.rows[k].sel=x.checked;bx[k].checked=x.checked}last=i;upd()});
@@ -1837,9 +1844,70 @@ function rosDraw(){const R=U._ros,el=$('#rosbox');if(!R||!el)return;
  el.querySelectorAll('.rstt').forEach(x=>x.onchange=()=>{const tr=x.closest('tr'),r=R.rows[+tr.dataset.i],b=tr.querySelector('.rsbd');const n=parseInt(x.value,10);if(n>0&&b.value.trim()===sbdOf(R.cls,r.stt))b.value=sbdOf(R.cls,n);rosRead()})}
 /* giữ bản trước mỗi lần xoá hoặc thay để hoàn tác ngay trong bảng */
 function rosKeep(t){const R=rosRead();R.undo={t,rows:R.rows.map(r=>({...r,sel:false}))};return R}
-function rosRead(){const R=U._ros;document.querySelectorAll('#rosbox tr[data-i]').forEach(tr=>{const r=R.rows[+tr.dataset.i];r.stt=parseInt(tr.querySelector('.rstt').value,10)||r.stt;r.sbd=tr.querySelector('.rsbd').value.replace(/\s/g,'');r.name=tr.querySelector('.rname').value.replace(/\s+/g,' ').trim()});return R}
+function rosRead(){const R=U._ros;document.querySelectorAll('#rosbox tr[data-i]').forEach(tr=>{const r=R.rows[+tr.dataset.i];r.stt=parseInt(tr.querySelector('.rstt').value,10)||r.stt;r.sbd=tr.querySelector('.rsbd').value.replace(/\s/g,'');r.name=tr.querySelector('.rname').value.replace(/\s+/g,' ').trim();r.tel=telFix(tr.querySelector('.rtel').value)});return R}
 /* danh sách đổi khi đang dạy hoặc đang thi: gửi lại cho học sinh */
 function rosPublish(cls){if(S.lesson?.cls===cls)lessonSnap();S.exams.filter(e=>e.status==='Đang mở'&&e.cls===cls).forEach(e=>{const cur=lsGet('eduhub.room.'+e.pin);if(cur){cur.students=S.students[cls].map(s=>({sbd:s.sbd,name:s.name}));lsSet('eduhub.room.'+e.pin,cur)}CR[e.pin]=0;cloudRoom(e)})}
+
+/* ---------- phụ huynh tra cứu kết quả bằng số điện thoại ---------- */
+/* cột số điện thoại phụ huynh trong file, bảng dán; bỏ cột ghi rõ là số của học sinh */
+const TELHD={test:x=>/(điện thoại|dien thoai|^s?[đd]t\b|^sđt|zalo)/i.test(x)&&(!/(học sinh|hoc sinh|\bhs\b)/i.test(x)||/(phụ huynh|phu huynh|\bph\b)/i.test(x))};
+const TELOK=/^0\d{9,10}$/;
+/* +84, dấu cách, dấu chấm, số 0 đầu bị Excel làm mất: đưa về 0912345678; nhiều số cách nhau bằng dấu phẩy */
+const telFix=v=>String(v??'').split(/[,;\/\n]+/).map(x=>{let d=x.replace(/\D/g,'');if(/^84\d{9,10}$/.test(d))d='0'+d.slice(2);if(/^[1-9]\d{8}$/.test(d))d='0'+d;return TELOK.test(d)?d:x.trim()}).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(', ');
+const telList=v=>{const a=telFix(v).split(', ').filter(Boolean);return{ok:a.every(x=>TELOK.test(x)),list:a.filter(x=>TELOK.test(x))}};
+const phLink=()=>window.__EH_EXEC?'https://softviet.pro/#phuhuynh':BASE+'#phuhuynh';
+const phMsg=()=>`Kính gửi quý phụ huynh: xem kết quả kiểm tra của con tại ${phLink()} , nhập số điện thoại đã đăng ký với thầy cô${phAsk()?' và ngày sinh của con':''}.`;
+/* bài phụ huynh xem được: đã đóng phòng, có điểm, thầy cô không tắt */
+const phExams=()=>S.exams.filter(e=>e.status!=='Đang mở'&&!e.phOff&&e.sheets?.length&&!isDemoList(stuOf(e)));
+/* nhận xét cho phụ huynh: ghi tên nội dung, không ghi số chủ đề */
+function phCmt(ten,ts){const w=ts.filter(x=>x.p<.5).slice(0,3).map(x=>stripTop(x.name));return testCmt(ten,[])+(w.length?' Cần ôn thêm: '+w.join('; ')+'.':'')}
+function phRows(){const by={};phExams().forEach(e=>results(e).forEach(r=>{const k=e.cls+'|'+r.s.sbd;(by[k]=by[k]||[]).push({n:e.name,s:e.subj,d:e.at||0,t:r.sc.wait?null:r.sc.ten,c:r.sc.wait?'Bài có phần tự luận, thầy cô chưa chấm xong.':phCmt(r.sc.ten,topicStats(e,r))})}));
+ const out=[];for(const[cls,l]of Object.entries(S.students)){if(isDemoList(l))continue;l.forEach(s=>telList(s.tel).list.forEach(tel=>out.push({tel,cls,sbd:s.sbd,name:s.name,dob:s.dob||'',ex:(by[cls+'|'+s.sbd]||[]).sort((a,b)=>b.d-a.d)})))}
+ return out}
+/* mặc định chỉ cần số điện thoại; thầy cô bật thì hỏi thêm ngày sinh */
+const phAsk=()=>S.ph?.hoi===true;
+let phT=0,phBusy=0;
+/* đưa lên sau khi dữ liệu chung đã lưu xong; chỉ gửi khi có thay đổi */
+function phLater(){if(!CL.tOn()||isStu()||!S.ph||phT)return;phT=setTimeout(()=>{phT=0;phPush()},15000)}
+async function phPush(force){if(!CL.tOn()||isStu()||!S.ph)return;if(phBusy){phLater();return}
+ if(!S.ph.on&&!force&&!lsGet('eduhub.phh'))return;phBusy=1;
+ try{if(force)await cloudPull(false);/* lấy điểm đồng nghiệp vừa sửa trước khi thay bảng chung */const on=!!S.ph.on;if(!CL.c.ph)CL.set(srvInfo(await api('ping',{key:CL.key})));if(!CL.c.ph)throw new Error('Máy chủ chưa có phần tra cứu cho phụ huynh.');
+  const rows=on?phRows():[],h=hsh(JSON.stringify([on,phAsk(),rows]));if(!force&&lsGet('eduhub.phh')?.h===h)return;
+  const r=await api('ph.put',{rows,hoi:on&&phAsk()?1:0},1);lsSet('eduhub.phh',{h,at:Date.now(),n:r.n,on});
+  if(force)toast(on?'Đã đưa kết quả lên cho phụ huynh ('+r.n+' số điện thoại).':'Đã tắt tra cứu và xoá kết quả khỏi trang phụ huynh.')}
+ catch(e){if(force)toast(e.message)}finally{phBusy=0}}
+async function phSet(o){S.ph={...(S.ph||{}),...o};act('Tra cứu cho phụ huynh: '+(S.ph.on?'bật':'tắt'));save();render();await phPush(true);const c=document.getElementById('phcard');if(c)c.outerHTML=phCard(S.exams.find(e=>e.id===U.gEx))}
+function phCard(ex){const p=S.ph||{},l=ex?stuOf(ex):[],demo=isDemoList(l),no=l.filter(s=>!telList(s.tel).list.length).length,u=lsGet('eduhub.phh');
+ return`<section class="card" id="phcard"><h2>4. Phụ huynh tra cứu kết quả</h2>${!CL.tOn()?'<p class="sm" style="margin:0 0 10px">Cần nối máy chủ EduHub thì phụ huynh mới tra cứu được.</p><button class="btn ac" data-act="netkey">Nối máy chủ</button>':`<label class="ck"><input type="checkbox" data-on="phon" ${p.on?'checked':''}>Cho phụ huynh xem kết quả bằng số điện thoại</label>
+ ${p.on?`<label class="ck"><input type="checkbox" data-on="phhoi" ${phAsk()?'checked':''}>Hỏi thêm ngày sinh của con trước khi hiện kết quả (an toàn hơn; em chưa có ngày sinh thì hỏi số báo danh)</label>
+ <label class="ck"><input type="checkbox" data-on="phex" data-id="${ex.id}" ${ex.phOff?'':'checked'}>Cho xem bài đang chọn: ${esc(ex.name)}</label>
+ ${demo?'<p class="dupw">Lớp này đang dùng danh sách mẫu nên không đưa lên cho phụ huynh.</p>':no?`<p class="dupw">${no}/${l.length} em lớp ${esc(ex.cls)} chưa có số điện thoại phụ huynh.</p>`:''}
+ <p class="sm">Địa chỉ gửi phụ huynh: <b class="code">${esc(phLink())}</b></p>
+ <div class="btns"><button class="btn ac" data-act="phcopy">Chép tin nhắn gửi phụ huynh</button>${demo?'':`<button class="btn o" data-act="ros" data-v="${esc(ex.cls)}">Nhập số điện thoại lớp ${esc(ex.cls)}</button>`}<button class="btn o" data-act="phsync">Cập nhật ngay</button><a class="btn o" href="${esc(phLink())}" target="_blank" rel="noopener">Xem thử</a></div>
+ <p class="note" style="margin:10px 0 0">${u?.on?'Cập nhật lần cuối lúc '+fT(u.at)+', '+u.n+' số điện thoại. ':''}Điểm sửa xong tự cập nhật khi trang này đang mở. Bài trong phòng thi đang mở chưa hiện cho phụ huynh. Một số có hai con thì trang hỏi thêm năm sinh, mỗi lần chỉ hiện một em.</p>`:'<p class="note" style="margin:0">Phụ huynh nhập số điện thoại đã đăng ký là thấy điểm của con, không cần tài khoản. Không hiện tên hay điểm của em khác.</p>'}`}</section>`}
+/* trang của phụ huynh */
+const PH={st:null,need:'',err:'',tel:'',busy:0};
+function phPage(){clearInterval(ST.iv);clearInterval(ST.liv);Object.assign(ST,{kind:'ph',phase:'id',pin:'',sbd:'',sub:null,room:null});
+ if(PH.st){const s=PH.st;stuShell(`<section class="card"><span class="chip sk">Lớp ${esc(s.cls)}</span><h1 style="font-size:28px;margin-top:10px">${esc(s.name)}</h1><p class="mu sm" style="margin:6px 0 0">${s.ex.length?s.ex.length+' bài kiểm tra · c':'C'}ập nhật lúc ${fT(s.at)}</p></section>
+  ${s.ex.map(x=>{const lv=x.t==null?null:lvOf(x.t);return`<section class="card phx"><div><b>${esc(x.n)}</b><div class="mu sm">${esc(x.s)}${x.d?' · '+fD(x.d):''}</div></div><div class="phs">${lv?`<b>${vn(x.t)}</b><span class="chip ${{ok:'ok',kha:'sk',dat:'wa',bad:'bad'}[lv[1]]}">${lv[0]}</span>`:'<span class="chip">Đang chấm</span>'}</div>${x.c?`<p class="sm">${esc(x.c)}</p>`:''}</section>`}).join('')||'<div class="empty">Chưa có bài kiểm tra nào được công bố.</div>'}
+  <p class="note" style="margin:0">Điểm theo thang 10. Có thắc mắc về điểm, quý phụ huynh liên hệ thầy cô bộ môn.</p><button class="btn o" data-act="phagain">Xong, tra cứu số khác</button>`);return}
+ const q=PH.need;
+ stuShell(`<div class="jh">${scene('grade')}</div><section class="card" style="max-width:460px;margin:5vh auto 0;width:100%"><h1 style="font-size:28px">Tra cứu kết quả của con</h1><p class="mu">Nhập số điện thoại quý phụ huynh đã đăng ký với thầy cô.</p><form id="fph" class="cls"><label class="f">Số điện thoại<input type="text" id="phtel" inputmode="tel" autocomplete="tel" maxlength="16" required value="${esc(PH.tel)}" style="font-size:24px;letter-spacing:.06em"></label>
+ ${q?`<label class="f">${{dob:'Ngày sinh của con (ngày/tháng/năm)',year:'Năm sinh của con'}[q]||'Số báo danh của con'}<input type="text" id="phv" ${{dob:'placeholder="Ví dụ 05/03/2010" maxlength="10"',year:'placeholder="Ví dụ 2010" inputmode="numeric" maxlength="4"'}[q]||'inputmode="numeric" maxlength="20"'} required autocomplete="off" style="font-size:20px"></label>`:''}
+ <div class="err" role="alert">${esc(PH.err)}</div><button class="btn ac">Xem kết quả</button><a class="btn o" href="#" data-act="stuback">Về trang đăng nhập</a></form></section>`);
+ const t=$('#phtel');t.oninput=()=>{if(PH.need&&telFix(t.value)!==telFix(PH.tel)){Object.assign(PH,{need:'',err:'',tel:t.value});phPage();const e=$('#phtel');e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
+ if(q)$('#phv').focus();
+ $('#fph').onsubmit=async e=>{e.preventDefault();if(PH.busy)return;PH.tel=t.value.trim();const v=$('#phv')?.value.trim()||'';PH.err='';
+  if(!TELOK.test(telFix(PH.tel))){PH.err='Số điện thoại chưa đúng. Nhập đủ 10 số, ví dụ 0912345678.';return phPage()}
+  const b=e.target.querySelector('button');b.disabled=true;b.textContent='Đang tra cứu…';PH.busy=1;
+  try{const r=await api('ph.get',{tel:telFix(PH.tel),v});
+   if(r.st)Object.assign(PH,{st:r.st,need:''});
+   else if(r.none)Object.assign(PH,{need:'',err:'Chưa có kết quả cho số này. Quý phụ huynh kiểm tra lại số, hoặc nhờ thầy cô thêm số vào danh sách lớp.'});
+   else{PH.err=r.bad?({dob:'Ngày sinh chưa khớp.',year:'Năm sinh chưa khớp.'}[r.need]||'Số báo danh chưa khớp.'):'';PH.need=r.need}}
+  catch(x){PH.err=/Không có lệnh/.test(x.message)?'Máy chủ chưa bật phần tra cứu cho phụ huynh. Quý phụ huynh báo thầy cô giúp.':x.message}
+  PH.busy=0;if(location.hash==='#phuhuynh'){phPage();window.scrollTo(0,0)}}}
+/* rời trang thì bỏ kết quả đang hiện, để người mở sau không thấy */
+window.addEventListener('hashchange',()=>{if(location.hash!=='#phuhuynh')Object.assign(PH,{st:null,need:'',err:'',tel:''})});
 
 /* ---------- học tương tác trong giờ online ---------- */
 function startLesson(c){const g=parseInt(c.name)||11;const sl=S.students[c.name]||[];const dz=shuffle(sl.map(x=>x.sbd)).slice(0,3);
@@ -2084,7 +2152,7 @@ function vWizard(d){
 function vExamDetail(ex){
  const n=nQ(ex),open=ex.status==='Đang mở';
  if(open)writeRoom(ex);
- const rows=open?monitorRows(ex):[],w=open?roomWatch(ex,rows):null,gone=open?[]:noWork(ex);
+ const rows=open?monitorRows(ex):[],w=open?roomWatch(ex,rows):null,gone=open?[]:noWork(ex),goneR=gone.map(a=>[a.sbd,a.name,{'Vắng':'bad','Gặp lỗi':'bad'}[a.st]||'or',a.st,a.why]).sort((a,b)=>a[3].localeCompare(b[3],'vi'));
  const link=stuLink('thi',ex.pin);
  return{title:esc(ex.name),sub:`${esc(ex.subj)} ${ex.grade} · lớp ${esc(ex.cls)} · ${n} câu trắc nghiệm · mã đề ${ex.codes.map(c=>c.code).join(', ')} · ${ex.set.time} phút`,
  figs:open?fig(rows.filter(r=>r.st==='Đã nộp').length+'/'+(rows.length+w.none.length+w.wait.length),'đã nộp')+fig(w.none.length,w.late?'vắng':'chưa vào')+(w.err.length?fig(w.err.length,'gặp lỗi'):'')+fig(rows.filter(r=>r.idleQ!=null).length,'dừng lâu')+fig(rows.filter(r=>r.viol>0).length,'có vi phạm')+fig(rows.filter(r=>r.net==='off').length,'mất mạng')+(rows.some(r=>r.req)?fig(rows.filter(r=>r.req).length,'xin vào lại'):''):'',
@@ -2093,10 +2161,10 @@ function vExamDetail(ex){
  <h3 style="margin-top:14px">Luật phòng thi</h3><ul class="sm" style="margin:0;padding-left:18px"><li>Tự vào toàn màn hình khi bắt đầu; rời màn hình hoặc chuyển ứng dụng là khoá bài và báo về đây.</li><li>Quá ${ex.set.maxLeave??3} lần rời màn hình: ${ex.set.auto!==false?'tự nộp bài':'chỉ cảnh báo'}.</li><li>Mất mạng vẫn làm tiếp, bài lưu trên máy và tự gửi khi có mạng lại.</li>${(()=>{const st=setOf(ex);return`<li>Hết ${ex.set.time} phút bài tự nộp. Vào trễ tối đa ${st.lateMax} phút; mỗi em ${st.entries} lượt vào bài.</li>${st.idle?`<li>Dừng quá ${st.idle/60} phút ở một câu: nhắc học sinh và tô cam dòng của em đó.</li>`:''}`})()}<li>Đáp án không gửi xuống máy học sinh.${ex.set.show==='Ngay khi nộp'?' Điểm do máy này chấm rồi gửi cho từng em, nên giữ trang này mở.':''}</li>${ex.qids.TL.length?`<li>${ex.qids.TL.length} câu tự luận: học sinh xem đề trên máy, làm trên giấy; thầy cô nhập điểm ở Chấm bài.</li>`:''}</ul>
  <p class="note">"Mở thử như học sinh" mở phòng thi ở tab khác của máy này. Học sinh dùng điện thoại vào được khi dòng trạng thái dưới mã phòng báo "Đã lên máy chủ".</p></section>
  <section class="card"><div class="hd"><h2>Giám sát trực tiếp</h2><button class="btn sm o" data-act="msgall" data-id="${ex.id}">Nhắn cả phòng</button></div>${watchHtml(w)}<div class="live" style="max-height:520px;overflow-y:auto">${rows.map(s=>`<div class="lv${s.idleQ!=null?' idle':''}${s.req?' reqr':''}"><span class="nw sbdc">${esc(s.sbd)}</span><span>${esc(s.name)}${s.real?' <span class="chip sk">thiết bị thật</span>':''}${s.unk?' <span class="chip wa">định danh nhanh</span>':''}${s.unk?` <select data-on="match" data-sbd="${esc(s.sbd)}" style="width:auto;min-height:32px;padding:2px 6px"><option value="">Ghép với…</option>${(S.students[ex.cls]||[]).filter(x=>!rows.some(y=>y.sbd===x.sbd)).map(x=>`<option value="${x.sbd}">${esc(x.sbd+' '+x.name)}</option>`).join('')}</select>`:''}</span><div class="bar ${s.st==='Đã nộp'?'':'or'}"><i style="width:${Math.round(s.done/Math.max(1,n)*100)}%"></i></div><span class="nw sm">${s.st==='Đã nộp'?'<span class="chip ok">Đã nộp</span>':s.net==='off'?'<span class="chip bad">Mất mạng</span>':s.done+'/'+n}</span><span class="lvact">${s.req?`<button class="btn sm ac" data-act="grant" data-k="${s.req}" data-sbd="${esc(s.sbd)}" data-id="${ex.id}">Cho vào</button>`:''}${s.idleQ!=null?`<button class="btn sm o" data-act="pnudge" data-sbd="${esc(s.sbd)}" data-id="${ex.id}">Nhắc</button>`:''}<button class="btn sm o" data-act="pview" data-sbd="${esc(s.sbd)}" data-id="${ex.id}">Xem màn hình</button></span>${(s.viol||s.idleQ!=null||s.req||s.entries>1||s.nofs)?`<div class="flags">${s.nofs?'<span class="chip">không toàn màn hình</span>':''}${s.idleQ!=null?`<span class="chip idlec">dừng ở câu ${s.idleQ+1} · ${mmss(s.idleS||0)}</span>`:''}${s.req?`<span class="chip bad">${s.req==='late'?'xin vào trễ':'hết lượt, xin vào lại'}</span>`:''}${s.viol?`<span class="chip wa">rời màn hình ${s.viol}</span>`:''}${s.entries>1?`<span class="chip">lượt vào ${s.entries}/${s.maxEntry}</span>`:''}</div>`:''}</div>`).join('')}</div><p class="note">${CL.tOn()?'Phòng chạy qua máy chủ Google: danh sách hiện các em đã vào bài, cập nhật khoảng 10 giây một lần.':''}</p></section></div>`:''}
- ${gone.length?`<section class="card" id="gone"><h2>Không có bài (${gone.length})</h2><ul class="wl">${gone.map(a=>`<li><b class="nw">${esc(a.sbd||'chưa có SBD')}</b> ${esc(a.name)} <span class="sm">· ${esc(a.why)}</span></li>`).join('')}</ul></section>`:''}
+ ${gone.length?`<section class="card" id="gone"><h2>Học sinh không có bài (${gone.length})</h2>${cntChips(goneR)}${watchTab(goneR)}</section>`:''}
  <section class="card"><h2>Đáp án và thang điểm</h2>${keyPanel(ex,ex.id)}</section>
  <section class="card"><h2>Câu hỏi (mã ${ex.codes[0]?.code||'—'})</h2><div class="cls">${['TN','DS','TLN','TL'].flatMap(t=>ex.qids[t].map(id=>qById(id)).filter(Boolean).map(q=>qCard(q))).join('')}</div></section>`,
- after(){fillQR();if(open)tickLive(ex)}};
+ after(){fillQR();const ws=$('#watchsc');if(ws){ws.scrollTop=U.wsc||0;ws.onscroll=()=>U.wsc=ws.scrollTop}if(open)tickLive(ex)}};
 }
 const SETDEF={idle:180,late:'full',lateMax:15,entries:2,wm:true,shot:true};
 const setOf=ex=>({...SETDEF,...(ex.set||{})});
@@ -2119,9 +2187,11 @@ function roomWatch(ex,rows){const cls=S.students[ex.cls]||[],hi=U.hi[ex.pin]||{}
  const err=rows.filter(r=>r.st!=='Đã nộp').map(r=>({sbd:r.sbd,name:r.name,t:r.req?(r.req==='late'?'vào trễ, đang chờ thầy cô cho vào':'hết lượt vào bài, đang chờ thầy cô'):r.net==='off'?'mất mạng hoặc đã thoát trang':hi[r.sbd]?.ph==='err'?'trang bị lỗi: '+hi[r.sbd].why:''})).filter(x=>x.t)
   .concat(wait.filter(s=>s.h.ph==='err').map(s=>({sbd:s.sbd,name:s.name,t:'trang bị lỗi: '+s.h.why})),Object.values(hi).filter(x=>x.ph==='bad'&&!cls.some(s=>s.sbd===x.sbd)).slice(-6).map(x=>({sbd:x.sbd,name:'',t:'có em gõ số này, không có trong danh sách lớp'})));
  return{late,lm,none,wait:wait.filter(s=>s.h.ph!=='err'),err,total:cls.length}}
-function watchHtml(w){const li=(s,t)=>`<li><b class="nw">${esc(s.sbd||'chưa có SBD')}</b> ${esc(s.name)}${t?` <span class="sm">${s.name?'· ':''}${esc(t)}</span>`:''}</li>`;
- const box=(k,t,l,n)=>l.length?`<div class="wt ${k}"><b>${t} (${l.length})</b><ul>${l.join('')}</ul>${n?`<p class="sm">${n}</p>`:''}</div>`:'';
- return`<div id="watch">${box('bad','Đang gặp lỗi',w.err.map(x=>li(x,x.t)))}${box('or','Đã vào phòng, chưa bấm bắt đầu',w.wait.map(s=>li(s,'chờ '+Math.max(0,Math.floor((Date.now()-s.h.at)/6e4))+' phút')))}${box(w.late?'bad':'',w.late?'Vắng':'Chưa vào phòng',w.none.map(s=>li(s,'')),w.late?`Đã quá ${w.lm} phút từ lúc mở phòng.`:`Sau ${w.lm} phút từ lúc mở phòng, các em này được báo vắng.`)}${w.total&&!w.none.length&&!w.wait.length&&!w.err.length?'<p><span class="chip ok">Cả lớp đã vào làm bài, không em nào gặp lỗi</span></p>':''}</div>`}
+/* bảng thống kê: mỗi dòng [SBD, họ tên, màu nhãn, nhãn, ghi chú] */
+const watchTab=(rows,id)=>`<div class="tkw"${id?` id="${id}"`:''}><table class="tk"><thead><tr><th class="n">STT</th><th>SBD</th><th>Họ và tên</th><th>Tình trạng</th></tr></thead><tbody>${rows.map(([sbd,name,k,t,why],i)=>`<tr><td class="n">${i+1}</td><td class="nw"><b>${esc(sbd||'chưa có')}</b></td><td>${esc(name||'—')}</td><td><span class="chip ${k}">${t}</span>${why?`<div class="sm">${esc(why)}</div>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+const cntChips=rows=>{const m=new Map();rows.forEach(r=>{const o=m.get(r[3])||[r[2],0];o[1]++;m.set(r[3],o)});return`<div class="tkc">${[...m].map(([t,[k,n]])=>`<span class="chip ${k}">${t}: ${n}</span>`).join('')}</div>`};
+function watchHtml(w){const rows=[...w.err.map(x=>[x.sbd,x.name,'bad','Gặp lỗi',x.t]),...w.wait.map(s=>[s.sbd,s.name,'or','Chưa bắt đầu','đã vào phòng '+Math.max(0,Math.floor((Date.now()-s.h.at)/6e4))+' phút']),...w.none.map(s=>[s.sbd,s.name,w.late?'bad':'wa',w.late?'Vắng':'Chưa vào',''])];
+ return`<div id="watch">${rows.length?`<h3>Học sinh cần chú ý</h3>${cntChips(rows)}${watchTab(rows,'watchsc')}<p class="note">${w.late?`Đã quá ${w.lm} phút từ lúc mở phòng: em chưa vào được tính là vắng.`:`Sau ${w.lm} phút từ lúc mở phòng, em chưa vào được tính là vắng.`}</p>`:w.total?'<p><span class="chip ok">Cả lớp đã vào làm bài, không em nào gặp lỗi</span></p>':''}</div>`}
 /* sau khi đóng phòng: ai không có bài và vì sao */
 const noWork=ex=>(ex.absent||[]).filter(a=>!ex.sheets.some(s=>s.sbd===a.sbd));
 function simState(ex,s){const c=ex.codes[(S.students[ex.cls]||[]).findIndex(x=>x.sbd===s.sbd)%ex.codes.length]||ex.codes[0];const k=keyOf(ex,c.code);let cache=U.simPv[ex.pin+s.sbd];
@@ -2156,7 +2226,7 @@ function takeSubs(e){const r={add:0,upd:0,n:0};for(const sub of collectSubs(e.pi
 /* điểm báo cho học sinh; đáp án không gửi xuống máy học sinh */
 function sendScore(e,sub){const x=scoreOf(e,subSheet(e,sub));if(!x)return;bus({type:'score',pin:e.pin,sbd:sub.sbd,ten:x.wait?r1(x.mc):x.ten,tl:x.wait?x.tm:0})}
 function sendScores(e){const subs=collectSubs(e.pin).filter(x=>x.submitted||e.status==='Đã đóng');subs.forEach(sub=>{const sh=e.sheets.find(x=>x.src===e.pin+'.'+sub.sbd),x=sh&&scoreOf(e,sh);if(x)bus({type:'score',pin:e.pin,sbd:sub.sbd,ten:x.wait?r1(x.mc):x.ten,tl:x.wait?x.tm:0})});return subs.length}
-function closeRoom(e){{const q=U.req?.[e.pin]||{},w=roomWatch(e,monitorRows(e)),er=new Map(w.err.map(x=>[x.sbd,x.t]));e.absent=(S.students[e.cls]||[]).map(s=>({sbd:s.sbd,name:s.name,why:w.none.some(x=>x===s)?'vắng, không vào phòng':q[s.sbd]?(q[s.sbd].why==='late'?'vào trễ, chưa được cho vào':'hết lượt vào bài'):w.wait.some(x=>x.sbd===s.sbd)?'có vào phòng nhưng không bắt đầu':er.get(s.sbd)||'có vào làm nhưng máy chủ chưa nhận được bài'}))}
+function closeRoom(e){{const q=U.req?.[e.pin]||{},w=roomWatch(e,monitorRows(e)),er=new Map(w.err.map(x=>[x.sbd,x.t]));e.absent=(S.students[e.cls]||[]).map(s=>({sbd:s.sbd,name:s.name,...(w.none.some(x=>x===s)?{st:'Vắng',why:''}:q[s.sbd]?{st:'Không được vào',why:q[s.sbd].why==='late'?'vào trễ, chưa được cho vào':'hết lượt vào bài'}:w.wait.some(x=>x.sbd===s.sbd)?{st:'Không làm bài',why:'có vào phòng nhưng không bắt đầu'}:{st:'Gặp lỗi',why:er.get(s.sbd)||'có vào làm nhưng máy chủ chưa nhận được bài'})}))}
  e.status='Đã đóng';bus({type:'close',pin:e.pin});const room=lsGet('eduhub.room.'+e.pin);if(room){room.status='closed';lsSet('eduhub.room.'+e.pin,room)}
  const r=takeSubs(e),realS=new Set(e.sheets.map(x=>x.sbd));let sim=0;
  (LIVE()?[]:(e.live?.list||[])).filter(s=>!s.unk&&s.done>0&&!realS.has(s.sbd)).forEach((s,i)=>{const c=e.codes[i%e.codes.length],k=keyOf(e,c.code);const sh={id:uid(),sbd:s.sbd,code:c.code,p1:{},p2:{},p3:{},img:null,online:1,viol:s.tabs};k.TN.forEach((a,j)=>sh.p1[j+1]=j<s.done&&Math.random()<.7?a:pick(['A','B','C','D']));k.DS.forEach((a,j)=>sh.p2[j+1]=a.split('').map(x=>Math.random()<.75?x:(x==='Đ'?'S':'Đ')).join(''));k.TLN.forEach((a,j)=>sh.p3[j+1]=Math.random()<.6?a:'0');e.sheets.push(sh);sim++});
@@ -2271,7 +2341,7 @@ function vGrade(){
  ${nw?`<p class="dupw">${nw} bài chưa có điểm tự luận (tối đa ${vn(tm)} điểm) nên chưa có điểm tổng và chưa đưa vào SMAS.</p>`:''}
  ${res.length?`<div class="g2"><div>${sc.length?`<h3>Phổ điểm (thang 10)</h3><div class="cols">${dist.map((n,i)=>`<div><i class="${i<5?'or':''}" style="height:${n/dm*100}%"><b>${n||''}</b></i><span>${i}</span></div>`).join('')}</div><p class="sm">Cao nhất <b>${vn(Math.max(...sc))}</b> · thấp nhất <b>${vn(Math.min(...sc))}</b> · từ 5 trở lên <b>${Math.round(sc.filter(x=>x>=5).length/sc.length*100)}%</b> · không có bài ${missing.length}</p>`:'<div class="empty">Phổ điểm hiện khi có điểm tổng.</div>'}</div>
  <div><h3>Tỉ lệ làm đúng từng câu (theo đề gốc)</h3>${Object.entries(qa).map(([id,v])=>{const q=qById(id);const p=Math.round(v[0]/v[1]*100);return`<div class="hbar"><span title="${esc(plain(q?.text))}">${esc(plain(q?.text||'').slice(0,42))}…</span><div class="bar ${p<50?'or':''}"><i style="width:${p}%"></i></div><b class="n">${p}%</b></div>`}).join('')}</div></div>
- <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>SBD</th><th>Họ và tên</th><th>Mã</th><th class="n">Điểm thô</th>${tm?'<th class="n">Tự luận</th>':''}<th class="n">Thang 10</th><th>Cần học lại</th><th></th></tr></thead><tbody>${res.map(r=>{const w=weakOf(ex,r);return`<tr><td data-l="SBD" class="nw">${r.s.sbd}</td><td data-l="Họ và tên">${esc(r.st.name)}${r.s.viol?` <span class="chip wa">rời màn hình ${r.s.viol}</span>`:''}</td><td data-l="Mã">${r.s.code}</td><td data-l="Điểm thô" class="n">${vn(r.sc.raw)}/${vn(r.sc.max)}</td>${tm?`<td data-l="Tự luận" class="n">${r.sc.tl==null?'—':vn(r.sc.tl)}/${vn(tm)}</td>`:''}<td data-l="Thang 10" class="n">${r.sc.wait?`<span class="mu sm">trắc nghiệm ${vn(r1(r.sc.mc))}</span>`:`<b>${vn(r.sc.ten)}</b>`}</td><td data-l="Cần học lại" class="sm">${w.map(x=>esc(x.name.replace(/^([A-Z])\..*/,'Chủ đề $1').replace(/^(Chương [IVX]+)\..*/,'$1'))).join(', ')||'—'}</td><td><button class="btn sm o" data-act="report" data-sbd="${r.s.sbd}">Báo cáo</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Chưa có bài nào chấm xong. Nạp bài và sửa hết lỗi nhận dạng.</div>'}</section>`,
+ <div class="scroll" style="margin-top:14px"><table class="stack"><thead><tr><th>SBD</th><th>Họ và tên</th><th>Mã</th><th class="n">Điểm thô</th>${tm?'<th class="n">Tự luận</th>':''}<th class="n">Thang 10</th><th>Cần học lại</th><th></th></tr></thead><tbody>${res.map(r=>{const w=weakOf(ex,r);return`<tr><td data-l="SBD" class="nw">${r.s.sbd}</td><td data-l="Họ và tên">${esc(r.st.name)}${r.s.viol?` <span class="chip wa">rời màn hình ${r.s.viol}</span>`:''}</td><td data-l="Mã">${r.s.code}</td><td data-l="Điểm thô" class="n">${vn(r.sc.raw)}/${vn(r.sc.max)}</td>${tm?`<td data-l="Tự luận" class="n">${r.sc.tl==null?'—':vn(r.sc.tl)}/${vn(tm)}</td>`:''}<td data-l="Thang 10" class="n">${r.sc.wait?`<span class="mu sm">trắc nghiệm ${vn(r1(r.sc.mc))}</span>`:`<b>${vn(r.sc.ten)}</b>`}</td><td data-l="Cần học lại" class="sm">${w.map(x=>esc(x.name.replace(/^([A-Z])\..*/,'Chủ đề $1').replace(/^(Chương [IVX]+)\..*/,'$1'))).join(', ')||'—'}</td><td><button class="btn sm o" data-act="report" data-sbd="${r.s.sbd}">Báo cáo</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Chưa có bài nào chấm xong. Nạp bài và sửa hết lỗi nhận dạng.</div>'}</section>${phCard(ex)}`,
  after(){const dz=$('#dropg');if(dz){dz.ondragover=e=>{e.preventDefault();dz.classList.add('on')};dz.ondragleave=()=>dz.classList.remove('on');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('on');gradeFiles(ex,[...e.dataTransfer.files])}}}};
 }
 const altH=a=>a?`<div class="alt"><span>Lượt đọc 1: ${esc(a[0]||'trống')}</span><span>Lượt đọc 2: ${esc(a[1]||'trống')}</span></div>`:'';
@@ -2372,29 +2442,29 @@ async function gradeBook(ex){const wb=await xlBook(),h=headOf(ex),res=results(ex
 const sbdAuto=(cls,stt)=>{const m=String(cls).match(/(\d{1,2})\D+(\d{1,2})/);return m?pad(m[1])+pad(m[2])+pad(stt):''};
 const isDemoList=l=>!!l?.length&&l.every(s=>/^89\d{6}7$/.test(s.ma||'')&&s.sbd===s.ma.slice(2,8));
 async function stuTplBook(cls){const wb=await xlBook(),N=60;
- const ws=wb.addWorksheet('Danh sách',{views:[{state:'frozen',ySplit:5,showGridLines:false}]});[7,15,34,16,20].forEach((w,i)=>ws.getColumn(i+1).width=w);
- xlLine(ws,1,1,5,'DANH SÁCH THÍ SINH',{size:18,bold:true,color:{argb:XL.navy}},32);
+ const ws=wb.addWorksheet('Danh sách',{views:[{state:'frozen',ySplit:5,showGridLines:false}]});[7,15,34,16,20,22].forEach((w,i)=>ws.getColumn(i+1).width=w);
+ xlLine(ws,1,1,6,'DANH SÁCH THÍ SINH',{size:18,bold:true,color:{argb:XL.navy}},32);
  const a=ws.getCell('B2'),b=ws.getCell('C2');a.value='Lớp:';a.font=xlFont({bold:true,size:13});a.alignment={horizontal:'right',vertical:'middle'};b.value=cls||'';b.numFmt='@';b.font=xlFont({bold:true,size:13,color:{argb:'FF9A3B00'}});b.fill=xlFill('FFFFF5D6');b.border=xlBox();b.alignment={horizontal:'left',vertical:'middle',indent:1};ws.getRow(2).height=24;
- xlLine(ws,3,1,5,'Dán danh sách từ dòng 6 trở xuống. Bắt buộc có họ tên; để trống số báo danh thì phần mềm tự đánh theo lớp và STT.',{size:11,italic:true,color:{argb:XL.mu}},32);ws.getRow(4).height=8;
- xlHead(ws,5,['STT','Số báo danh','Họ và tên','Ngày sinh','Mã học sinh']);
- for(let i=0;i<N;i++){const row=ws.getRow(6+i);row.height=20;for(let c=1;c<=5;c++){const x=row.getCell(c);x.border=xlBox();x.font=xlFont();x.alignment={vertical:'middle',horizontal:c===3?'left':'center',indent:c===3?1:0};if(c>1)x.numFmt='@'}row.getCell(1).value=i+1}
+ xlLine(ws,3,1,6,'Dán danh sách từ dòng 6 trở xuống. Bắt buộc có họ tên; để trống số báo danh thì phần mềm tự đánh theo lớp và STT.',{size:11,italic:true,color:{argb:XL.mu}},32);ws.getRow(4).height=8;
+ xlHead(ws,5,['STT','Số báo danh','Họ và tên','Ngày sinh','Mã học sinh','SĐT phụ huynh']);
+ for(let i=0;i<N;i++){const row=ws.getRow(6+i);row.height=20;for(let c=1;c<=6;c++){const x=row.getCell(c);x.border=xlBox();x.font=xlFont();x.alignment={vertical:'middle',horizontal:c===3?'left':'center',indent:c===3?1:0};if(c>1)x.numFmt='@'}row.getCell(1).value=i+1}
  xlPage(ws,false,5);
  const g=wb.addWorksheet('Hướng dẫn',{views:[{showGridLines:false}]});g.getColumn(1).width=26;g.getColumn(2).width=78;xlLine(g,1,1,2,'HƯỚNG DẪN ĐIỀN DANH SÁCH',{size:16,bold:true,color:{argb:XL.navy}},30);
- [['Lớp','Ghi tên lớp ở ô C2 trang Danh sách, ví dụ 11A3. Phần mềm nạp danh sách vào đúng lớp này.'],['STT','Đã đánh sẵn 1 đến 60, có thể thêm dòng. Dòng không có họ tên được bỏ qua.'],['Số báo danh','Để trống thì tự đánh: lớp 11A3, STT 4 là 110304; lớp 12A14, STT 13 là 121413. Muốn khác thì gõ vào, không được trùng nhau.'],['Họ và tên','Bắt buộc.'],['Ngày sinh','Dạng ngày/tháng/năm, ví dụ 22/05/2009. Có thể để trống.'],['Mã học sinh','Mã trên SMAS, để khớp khi đưa điểm vào SMAS. Có thể để trống.'],['Nạp vào phần mềm','Lưu file, quay lại bước 1. Thí sinh, bấm "Nạp danh sách từ Excel".']].forEach(([k,t],i)=>{const r=g.getRow(2+i);r.getCell(1).value=k;r.getCell(2).value=t;[1,2].forEach(c=>{const x=r.getCell(c);x.font=xlFont({bold:c===1});x.border=xlBox();x.alignment={vertical:'middle',wrapText:true}});r.height=xlLines(t,72)*17+7});
+ [['Lớp','Ghi tên lớp ở ô C2 trang Danh sách, ví dụ 11A3. Phần mềm nạp danh sách vào đúng lớp này.'],['STT','Đã đánh sẵn 1 đến 60, có thể thêm dòng. Dòng không có họ tên được bỏ qua.'],['Số báo danh','Để trống thì tự đánh: lớp 11A3, STT 4 là 110304; lớp 12A14, STT 13 là 121413. Muốn khác thì gõ vào, không được trùng nhau.'],['Họ và tên','Bắt buộc.'],['Ngày sinh','Dạng ngày/tháng/năm, ví dụ 22/05/2009. Có thể để trống.'],['Mã học sinh','Mã trên SMAS, để khớp khi đưa điểm vào SMAS. Có thể để trống.'],['SĐT phụ huynh','Để phụ huynh tra cứu kết quả của con. Có hai số thì cách nhau bằng dấu phẩy. Có thể để trống.'],['Nạp vào phần mềm','Lưu file, quay lại bước 1. Thí sinh, bấm "Nạp danh sách từ Excel".']].forEach(([k,t],i)=>{const r=g.getRow(2+i);r.getCell(1).value=k;r.getCell(2).value=t;[1,2].forEach(c=>{const x=r.getCell(c);x.font=xlFont({bold:c===1});x.border=xlBox();x.alignment={vertical:'middle',wrapText:true}});r.height=xlLines(t,72)*17+7});
  return wb}
 /* đọc danh sách: tự tìm dòng tiêu đề, nhận file mẫu, file SMAS hoặc bảng của trường */
 function readStuBook(wb,fname){const S0=x=>String(x??'').normalize('NFC').replace(/\s+/g,' ').trim();
  const isNm=x=>x.length<40&&/^(họ|ho)\s*(và|va|,|&)?\s*(tên|ten)|^(tên|ten)\s*(học sinh|hoc sinh|thí sinh|thi sinh)/i.test(x)&&!/đệm|dem/i.test(x),isHo=x=>/^(họ|ho)\s*(và|va)?\s*(tên)?\s*(đệm|dem|lót|lot)/i.test(x);
  for(const sn of wb.SheetNames){const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:'',raw:true}).map(r=>r.map(x=>typeof x==='number'?x:S0(x)));
   const hi=aoa.findIndex(r=>r.filter(x=>x!=='').length>1&&r.some(x=>isNm(String(x))||isHo(String(x))));if(hi<0)continue;
-  const h=aoa[hi].map(String),col=re=>h.findIndex(x=>re.test(x));const cN=h.findIndex(isNm),cHo=h.findIndex(isHo),cT=col(/^(tên|ten)$/i),cS=col(/báo danh|bao danh|^sbd/i),cD=col(/sinh$/i)>=0?h.findIndex(x=>/ng(à|a)y.*sinh/i.test(x)):-1,cM=col(/^(mã|ma)\s.*(hs|học sinh|hoc sinh|định danh)/i),cI=col(/^(stt|tt|số thứ tự|so thu tu)$/i),cL=col(/^(lớp|lop)$/i);
+  const h=aoa[hi].map(String),col=re=>h.findIndex(x=>re.test(x));const cN=h.findIndex(isNm),cHo=h.findIndex(isHo),cT=col(/^(tên|ten)$/i),cS=col(/báo danh|bao danh|^sbd/i),cD=col(/sinh$/i)>=0?h.findIndex(x=>/ng(à|a)y.*sinh/i.test(x)):-1,cM=col(/^(mã|ma)\s.*(hs|học sinh|hoc sinh|định danh)/i),cI=col(/^(stt|tt|số thứ tự|so thu tu)$/i),cL=col(/^(lớp|lop)$/i),cP=h.map((x,i)=>TELHD.test(x)?i:-1).filter(i=>i>=0);
   const body=aoa.slice(hi+1).map((r,i)=>({r,name:S0(cN>=0?r[cN]:[r[cHo],cT>=0?r[cT]:''].join(' '))})).filter(x=>x.name&&!/^\d+$/.test(x.name));if(!body.length)throw new Error('File chưa có học sinh nào dưới cột Họ và tên.');
   let cls='';for(const r of aoa.slice(0,hi)){r.forEach((x,i)=>{const m=!cls&&String(x).match(/^(?:lớp|lop)\s*:?\s*(.*)$/i);if(m)cls=S0(m[1]||r.slice(i+1).find(y=>y!=='')||'')});if(cls)break}
   if(!cls&&cL>=0){const v=[...new Set(body.map(x=>S0(x.r[cL])).filter(Boolean))];if(v.length>1)throw new Error('File có nhiều lớp ('+v.slice(0,4).join(', ')+'…). Tách mỗi lớp một file.');cls=v[0]||''}
   if(!cls)cls=(fname.match(/(?:^|[^\dA-Za-z])(\d{1,2}[A-Za-z]{1,4}\d{1,2})(?![\dA-Za-z])/)||[])[1]||fname.replace(/\.[^.]+$/,'');
   cls=cls.slice(0,20);
   const date=x=>{if(typeof x!=='number')return x;const d=XLSX.SSF.parse_date_code(x);return d&&x>3000?pad(d.d)+'/'+pad(d.m)+'/'+d.y:String(x)};
-  const list=body.map(({r,name},i)=>{const v=cS>=0?r[cS]:'',stt=cI>=0&&+r[cI]>0?+r[cI]:i+1;/* Excel làm mất số 0 đầu của SBD khối 6–9 */const sbd=typeof v==='number'&&String(v).length===5?'0'+v:String(v).trim();return{sbd:sbd||sbdAuto(cls,stt)||String(900000+stt),name,dob:String(cD>=0?date(r[cD]):''),ma:cM>=0?String(r[cM]).trim():''}});
+  const list=body.map(({r,name},i)=>{const v=cS>=0?r[cS]:'',stt=cI>=0&&+r[cI]>0?+r[cI]:i+1;/* Excel làm mất số 0 đầu của SBD khối 6–9 */const sbd=typeof v==='number'&&String(v).length===5?'0'+v:String(v).trim();return{sbd:sbd||sbdAuto(cls,stt)||String(900000+stt),name,dob:String(cD>=0?date(r[cD]):''),ma:cM>=0?String(r[cM]).trim():'',tel:telFix(cP.map(i=>r[i]).filter(x=>x!=='').join(', '))}});
   const dup=[...new Set(list.map(s=>s.sbd).filter((x,i,a)=>a.indexOf(x)!==i))];if(dup.length)throw new Error('Số báo danh bị trùng: '+dup.slice(0,5).join(', ')+'. Sửa trong file rồi nạp lại.');
   return{cls,list}}
  throw new Error('Không thấy cột Họ và tên trong file.')}
@@ -2620,7 +2690,7 @@ function touchQ(){ST.qAt=Date.now();if(ST.idleQ!=null){ST.idleQ=null;document.qu
 function stuBlocked(why){ST.phase='blocked';ST.why=why;const r=ST.room,g=grantOf();bus({type:'req',pin:ST.pin,sbd:ST.sbd,name:ST.name,why,at:Date.now()});
  stuShell(`<section class="card" style="text-align:center"><h1 style="font-size:28px">${why==='late'?'Đã quá giờ vào phòng thi':'Em đã dùng hết lượt vào bài'}</h1><p>${esc(ST.name)} · SBD ${esc(ST.sbd)}</p><p class="mu">${why==='late'?`Phòng thi chỉ cho vào trong ${r.lateMax} phút đầu.`:`Mỗi em được vào bài tối đa ${r.maxEntry+(g.entries||0)} lượt.`} Yêu cầu đã gửi tới thầy cô. Khi thầy cô đồng ý, bấm nút dưới đây.</p><button class="btn ac" data-act="sretry">Vào lại</button></section>`)}
 const mmss=x=>pad(Math.floor(Math.max(0,x)/60))+':'+pad(Math.max(0,x)%60);
-function stuShell(inner,top){app.innerHTML=`<div class="stu ${ST.phase==='exam'&&ST.room?.copy!==false?'noselect':''}">${top||`<div class="stu-top">${BRAND}<span class="sm" style="opacity:.8">${ST.kind==='thi'?'Phòng thi trực tuyến':'Lớp học tương tác'}</span></div>`}<div class="stu-body">${inner}</div></div>`}
+function stuShell(inner,top){app.innerHTML=`<div class="stu ${ST.phase==='exam'&&ST.room?.copy!==false?'noselect':''}">${top||`<div class="stu-top">${BRAND}<span class="sm" style="opacity:.8">${{thi:'Phòng thi trực tuyến',ph:'Dành cho phụ huynh'}[ST.kind]||'Lớp học tương tác'}</span></div>`}<div class="stu-body">${inner}</div></div>`}
 /* tải lại phòng từ máy chủ; SC.err giữ lỗi mạng để phân biệt với mã không có thật */
 const roomKey=(kind,pin)=>(kind==='thi'?'eduhub.room.':'eduhub.lesson.')+pin;
 async function stuFetch(kind,pin){SC.err='';try{const r=await api('room.get',{pin});await clockP;if(r.room)lsSet(roomKey(kind,pin),shiftT(r.room,-SKEW))}catch(e){SC.err=e.message}}
@@ -2980,8 +3050,11 @@ const A={
    const at=S.classes.findIndex(x=>x.id===c.id);if(at<0)return;const list=S.students[c.name],drop=!used&&!other;S.classes.splice(at,1);if(drop)delete S.students[c.name];act('Xoá lớp '+c.name);save();render();
    toast('Đã xoá lớp '+c.name+'.','Hoàn tác',()=>{S.classes.splice(at,0,c);if(drop&&list&&!S.students[c.name])S.students[c.name]=list;save();render()})},true)},
  ros:b=>rosOpen(b.dataset.v),
+ phsync:async b=>{b.disabled=true;await phPush(true);const c=document.getElementById('phcard');if(c)c.outerHTML=phCard(S.exams.find(e=>e.id===U.gEx))},
+ phcopy:async()=>{const t=phMsg();try{await navigator.clipboard.writeText(t);toast('Đã chép tin nhắn, dán vào nhóm Zalo phụ huynh.')}catch(e){openM('Tin nhắn gửi phụ huynh',`<textarea readonly>${esc(t)}</textarea>`)}},
+ phagain:()=>{Object.assign(PH,{st:null,need:'',err:'',tel:''});phPage()},
  rosput:b=>{const R=rosRead(),was=R.rows.length,add=b.dataset.v==='add';const list=rosParse($('#rostx').value,R.cls,add?Math.max(0,...R.rows.map(r=>r.stt)):0);if(!list.length){$('#roserr').textContent='Chưa đọc được học sinh nào. Mỗi em một dòng, có họ và tên.';return}
-  if(was)rosKeep(add?'thêm':'thay danh sách');if(!add)list.forEach(r=>{r.o=R.rows.find(x=>nmKey(x.name)===nmKey(r.name))?.o});R.rows=add?R.rows.concat(list):list;$('#rostx').value='';$('#roserr').textContent='';rosDraw()},
+  if(was)rosKeep(add?'thêm':'thay danh sách');if(!add)list.forEach(r=>{const w=R.rows.find(x=>nmKey(x.name)===nmKey(r.name));r.o=w?.o;r.tel=r.tel||w?.tel||''});R.rows=add?R.rows.concat(list):list;$('#rostx').value='';$('#roserr').textContent='';rosDraw()},
  rosadd:()=>{const R=rosRead();const n=Math.max(0,...R.rows.map(r=>r.stt))+1;R.rows.push({stt:n,sbd:sbdOf(R.cls,n),name:''});rosDraw();const f=[...document.querySelectorAll('#rosbox .rname')].at(-1);f&&f.focus()},
  rosdel:b=>{const R=rosKeep('xoá');R.rows.splice(+b.dataset.v,1);rosDraw()},
  rosdelsel:()=>{const R=rosKeep('xoá');R.rows=R.rows.filter(r=>!r.sel);rosDraw()},
@@ -2990,10 +3063,11 @@ const A={
  rossbd:()=>{const R=rosKeep('đặt lại SBD');R.rows.forEach(r=>r.sbd=sbdOf(R.cls,r.stt));rosDraw()},
  rossave:()=>{const err=t=>{$('#roserr').textContent=t};if($('#rostx').value.trim()){err('Ô dán còn nội dung: bấm "Đưa vào bảng" trước, hoặc xoá ô dán.');return}
   const R=rosRead();const rows=R.rows.filter(r=>r.name);const no=rows.find(r=>!r.sbd);if(no){err('Em '+no.name+' chưa có SBD.');return}
+  const bt=rows.find(r=>r.tel&&!telList(r.tel).ok);if(bt){err('Số điện thoại của em '+bt.name+' chưa đúng: '+bt.tel+'. Mỗi số 10 chữ số, có hai số thì cách nhau bằng dấu phẩy.');return}
   const seen={};for(const r of rows){if(seen[r.sbd]){err('SBD '+r.sbd+' bị trùng: '+seen[r.sbd]+' và '+r.name+'.');return}seen[r.sbd]=r.name}
   const done=new Set(S.exams.filter(e=>e.cls===R.cls).flatMap(e=>(e.sheets||[]).map(x=>x.sbd)));const lost=(S.students[R.cls]||[]).filter(s=>done.has(s.sbd)&&!seen[s.sbd]);
   if(lost.length&&!R.sure){R.sure=1;err(lost.length+' em đã có bài chấm theo SBD cũ (ví dụ '+lost[0].name+', '+lost[0].sbd+'); đổi hoặc xoá thì bài đó không còn khớp tên. Bấm Lưu lần nữa nếu vẫn muốn đổi.');return}
-  S.students[R.cls]=rows.map(r=>({...(r.o||{}),stt:r.stt,sbd:r.sbd,name:r.name,ma:r.ma||r.o?.ma||'',dob:r.dob||r.o?.dob||''}));act('Cập nhật danh sách lớp '+R.cls);save();rosPublish(R.cls);U._ros=null;closeM();render();toast('Đã lưu '+rows.length+' học sinh lớp '+R.cls+'.')},
+  S.students[R.cls]=rows.map(r=>({...(r.o||{}),stt:r.stt,sbd:r.sbd,name:r.name,ma:r.ma||r.o?.ma||'',dob:r.dob||r.o?.dob||'',tel:r.tel||''}));act('Cập nhật danh sách lớp '+R.cls);save();rosPublish(R.cls);U._ros=null;closeM();render();toast('Đã lưu '+rows.length+' học sinh lớp '+R.cls+'.')},
  netkey:()=>openM('Nối máy chủ EduHub',`<p style="margin:0">Nhập khoá giáo viên để lớp học và phòng thi lên máy chủ. Máy này nhớ khoá, lần sau không phải nhập lại.</p><label class="f">Khoá giáo viên<input type="text" id="nkey" placeholder="EH-…" autocomplete="off" spellcheck="false" value="${esc(CL.key)}"></label><p class="note" style="margin:0">Khoá nằm ở cột Khoá, trang TaiKhoan, trong Google Sheets "EduHub - Dữ liệu". Không gửi khoá này cho học sinh.</p><div class="err" id="nkerr"></div><div class="btns"><button class="btn ac" data-act="netkeyok">Nối máy chủ</button><button class="btn o" data-act="mclose">Để sau</button></div>`),
  netkeyok:async b=>{const key=$('#nkey').value.trim();if(!key){$('#nkerr').textContent='Nhập khoá giáo viên.';return}b.disabled=true;$('#nkerr').textContent='';try{const w=await cloudJoin(key);closeM();enterAs(w,w.email,'Khoá giáo viên');render();pubAll();toast('Đã nối máy chủ với tên '+w.name+'.');cloudPull(false);loadWallet(true)}catch(e){b.disabled=false;const el=$('#nkerr');if(el)el.textContent=e.message}},
  pubretry:()=>pubAll(),
@@ -3178,6 +3252,8 @@ async function readFileQs(f,ctx){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(!f)return;if(b.tagName==='A'&&b.getAttribute('href')==='#')e.preventDefault();if(b.tagName==='A'&&b.dataset.act==='newexam')e.preventDefault();f(b,e)});
 const ON={
+ phon:el=>phSet({on:el.checked}),phhoi:el=>phSet({hoi:el.checked}),
+ phex:el=>{const e=S.exams.find(x=>x.id===el.dataset.id);if(!e)return;if(el.checked)delete e.phOff;else e.phOff=1;save();phLater()},
  sgkfile:async(el)=>{const f=[...el.files];if(!f.length)return;mbox.querySelectorAll('button').forEach(b=>b.disabled=true);const er=await sgkNap(f,0,{subj:U.draft&&route()==='exam'?U.draft.subj:U.bS,grade:U.draft&&route()==='exam'?U.draft.grade:U.bG});sgkKho(er);toast('Đã nạp '+(f.length-er.length)+'/'+f.length+' sách.')},
  sgkg:async el=>{const k=SGK.get(el.dataset.id);k.grade=+el.value;if(!topsOf(k.subj,k.grade).length)k.subj=subjsOf(k.grade)[0];await SGK.put(k);sgkKho()},
  sgks:async el=>{const k=SGK.get(el.dataset.id);k.subj=el.value;await SGK.put(k)},
@@ -3208,7 +3284,7 @@ const ON={
  mxsel:el=>{const t=+el.dataset.t;U.mxSel=el.checked?[...new Set([...U.mxSel,t])].sort((a,b)=>a-b):U.mxSel.filter(x=>x!==t);if(!el.checked)delete U.mx[t];render()},
  mx:el=>{const t=el.dataset.t;U.mx[t]=U.mx[t]||{};U.mx[t][el.dataset.k]=Math.max(0,Math.min(+el.max||0,+el.value||0));render()},
  stufile:async el=>{const f=el.files[0];el.value='';if(!f)return;try{await lib('xlsx');const{cls,list}=readStuBook(XLSX.read(await f.arrayBuffer(),{type:'array',raw:true,codepage:65001}),f.name);
-  const go=()=>{S.students[cls]=list;U.draft.cls=cls;save();closeM();render();toast('Đã nạp '+list.length+' học sinh vào lớp "'+cls+'".')};
+  const go=()=>{list.forEach(s=>{s.tel=s.tel||(S.students[cls]||[]).find(o=>nmKey(o.name)===nmKey(s.name))?.tel||''});S.students[cls]=list;U.draft.cls=cls;save();closeM();render();toast('Đã nạp '+list.length+' học sinh vào lớp "'+cls+'".')};
   const old=S.students[cls]||[],graded=S.exams.filter(e=>e.cls===cls&&e.sheets?.length).length;
   if(graded||old.length&&!isDemoList(old))ask('Thay danh sách lớp '+cls+'?','Danh sách hiện có '+old.length+' học sinh sẽ được thay bằng '+list.length+' học sinh trong file.'+(graded?' Lớp này có '+graded+' bài kiểm tra đã nạp bài làm; điểm cũ sẽ gắn với học sinh mới theo số báo danh.':''),'Thay danh sách',go);else go()}catch(e){toast(e.message)}},
  exfile:async el=>{const d=U.draft;const files=[...el.files];el.value='';if(!files.length)return;d._fromFile=d._fromFile||[];
