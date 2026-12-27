@@ -598,8 +598,9 @@ function makeCodes(S,ex,n,start,shQ,shO){const keep=id=>(S.questions.find(q=>q.i
 /* ---------- phiên bản và nhật ký cập nhật ---------- */
 /* logo: hai trang sách mở tạo chữ E, tia sáng AI là nét giữa */
 const BRAND='<div class="brand"><i><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M9 30.5C9 12 26 6 55 7V17C34 16 22 20 20 30.5Z"/><path fill="#4fb3e8" d="M9 33.5C9 52 26 58 55 57V47C34 48 22 44 20 33.5Z"/><path fill="#ff7a1a" d="M42 17.5Q44.9 29.1 56.5 32Q44.9 34.9 42 46.5Q39.1 34.9 27.5 32Q39.1 29.1 42 17.5Z"/></svg></i>EduHub</div>';
-const APPV='1.22.1';
+const APPV='1.22.2';
 const CHANGES=[
+ {v:'1.22.2',d:'27/12/2026',items:['Phụ huynh có hai con dùng chung một số điện thoại: trang chỉ hỏi năm sinh rồi hiện đúng em đó']},
  {v:'1.22.1',d:'27/12/2026',items:['Phụ huynh tra cứu kết quả chỉ cần số điện thoại; muốn hỏi thêm ngày sinh của con thì bật ở cuối trang Chấm bài']},
  {v:'1.22.0',d:'27/12/2026',items:['Phụ huynh tra cứu kết quả kiểm tra bằng số điện thoại, không cần tài khoản; mỗi lần tra chỉ hiện một học sinh. Bật ở cuối trang Chấm bài','Danh sách học sinh có thêm cột số điện thoại phụ huynh: gõ tay, dán từ Excel, Zalo hoặc nạp từ file mẫu']},
  {v:'1.20.0',d:'27/12/2026',items:['Giao diện mới: hình minh hoạ đồ dùng học tập ở mỗi trang, mỗi mục một màu riêng, lối tắt lớn ở Tổng quan','Điện thoại: thanh dưới gọn còn 5 ô, các mục khác nằm trong Thêm; trang đăng nhập và trang vào phòng thi gọn hơn','Chữ nhỏ nhất 13px, tiêu đề giãn dòng để không dính dấu tiếng Việt; chữ trên nền màu đậm hơn, dễ đọc cả ở chế độ tối']},
@@ -1878,7 +1879,7 @@ function phCard(ex){const p=S.ph||{},l=ex?stuOf(ex):[],demo=isDemoList(l),no=l.f
  ${demo?'<p class="dupw">Lớp này đang dùng danh sách mẫu nên không đưa lên cho phụ huynh.</p>':no?`<p class="dupw">${no}/${l.length} em lớp ${esc(ex.cls)} chưa có số điện thoại phụ huynh.</p>`:''}
  <p class="sm">Địa chỉ gửi phụ huynh: <b class="code">${esc(phLink())}</b></p>
  <div class="btns"><button class="btn ac" data-act="phcopy">Chép tin nhắn gửi phụ huynh</button>${demo?'':`<button class="btn o" data-act="ros" data-v="${esc(ex.cls)}">Nhập số điện thoại lớp ${esc(ex.cls)}</button>`}<button class="btn o" data-act="phsync">Cập nhật ngay</button><a class="btn o" href="${esc(phLink())}" target="_blank" rel="noopener">Xem thử</a></div>
- <p class="note" style="margin:10px 0 0">${u?.on?'Cập nhật lần cuối lúc '+fT(u.at)+', '+u.n+' số điện thoại. ':''}Điểm sửa xong tự cập nhật khi trang này đang mở. Bài trong phòng thi đang mở chưa hiện cho phụ huynh. Một số có hai con thì trang hỏi thêm ngày sinh, mỗi lần chỉ hiện một em.</p>`:'<p class="note" style="margin:0">Phụ huynh nhập số điện thoại đã đăng ký là thấy điểm của con, không cần tài khoản. Không hiện tên hay điểm của em khác.</p>'}`}</section>`}
+ <p class="note" style="margin:10px 0 0">${u?.on?'Cập nhật lần cuối lúc '+fT(u.at)+', '+u.n+' số điện thoại. ':''}Điểm sửa xong tự cập nhật khi trang này đang mở. Bài trong phòng thi đang mở chưa hiện cho phụ huynh. Một số có hai con thì trang hỏi thêm năm sinh, mỗi lần chỉ hiện một em.</p>`:'<p class="note" style="margin:0">Phụ huynh nhập số điện thoại đã đăng ký là thấy điểm của con, không cần tài khoản. Không hiện tên hay điểm của em khác.</p>'}`}</section>`}
 /* trang của phụ huynh */
 const PH={st:null,need:'',err:'',tel:'',busy:0};
 function phPage(){clearInterval(ST.iv);clearInterval(ST.liv);Object.assign(ST,{kind:'ph',phase:'id',pin:'',sbd:'',sub:null,room:null});
@@ -1887,7 +1888,7 @@ function phPage(){clearInterval(ST.iv);clearInterval(ST.liv);Object.assign(ST,{k
   <p class="note" style="margin:0">Điểm theo thang 10. Có thắc mắc về điểm, quý phụ huynh liên hệ thầy cô bộ môn.</p><button class="btn o" data-act="phagain">Xong, tra cứu số khác</button>`);return}
  const q=PH.need;
  stuShell(`<div class="jh">${scene('grade')}</div><section class="card" style="max-width:460px;margin:5vh auto 0;width:100%"><h1 style="font-size:28px">Tra cứu kết quả của con</h1><p class="mu">Nhập số điện thoại quý phụ huynh đã đăng ký với thầy cô.</p><form id="fph" class="cls"><label class="f">Số điện thoại<input type="text" id="phtel" inputmode="tel" autocomplete="tel" maxlength="16" required value="${esc(PH.tel)}" style="font-size:24px;letter-spacing:.06em"></label>
- ${q?`<label class="f">${q==='dob'?'Ngày sinh của con (ngày/tháng/năm)':'Số báo danh của con'}<input type="text" id="phv" ${q==='dob'?'placeholder="Ví dụ 05/03/2010" maxlength="10"':'inputmode="numeric" maxlength="20"'} required autocomplete="off" style="font-size:20px"></label>`:''}
+ ${q?`<label class="f">${{dob:'Ngày sinh của con (ngày/tháng/năm)',year:'Năm sinh của con'}[q]||'Số báo danh của con'}<input type="text" id="phv" ${{dob:'placeholder="Ví dụ 05/03/2010" maxlength="10"',year:'placeholder="Ví dụ 2010" inputmode="numeric" maxlength="4"'}[q]||'inputmode="numeric" maxlength="20"'} required autocomplete="off" style="font-size:20px"></label>`:''}
  <div class="err" role="alert">${esc(PH.err)}</div><button class="btn ac">Xem kết quả</button><a class="btn o" href="#" data-act="stuback">Về trang đăng nhập</a></form></section>`);
  const t=$('#phtel');t.oninput=()=>{if(PH.need&&telFix(t.value)!==telFix(PH.tel)){Object.assign(PH,{need:'',err:'',tel:t.value});phPage();const e=$('#phtel');e.focus();e.setSelectionRange(e.value.length,e.value.length)}};
  if(q)$('#phv').focus();
@@ -1897,7 +1898,7 @@ function phPage(){clearInterval(ST.iv);clearInterval(ST.liv);Object.assign(ST,{k
   try{const r=await api('ph.get',{tel:telFix(PH.tel),v});
    if(r.st)Object.assign(PH,{st:r.st,need:''});
    else if(r.none)Object.assign(PH,{need:'',err:'Chưa có kết quả cho số này. Quý phụ huynh kiểm tra lại số, hoặc nhờ thầy cô thêm số vào danh sách lớp.'});
-   else{PH.err=r.bad?(r.need==='dob'?'Ngày sinh chưa khớp.':'Số báo danh chưa khớp.'):'';PH.need=r.need}}
+   else{PH.err=r.bad?({dob:'Ngày sinh chưa khớp.',year:'Năm sinh chưa khớp.'}[r.need]||'Số báo danh chưa khớp.'):'';PH.need=r.need}}
   catch(x){PH.err=/Không có lệnh/.test(x.message)?'Máy chủ chưa bật phần tra cứu cho phụ huynh. Quý phụ huynh báo thầy cô giúp.':x.message}
   PH.busy=0;if(location.hash==='#phuhuynh'){phPage();window.scrollTo(0,0)}}}
 /* rời trang thì bỏ kết quả đang hiện, để người mở sau không thấy */
