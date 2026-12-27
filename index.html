@@ -600,7 +600,7 @@ function makeCodes(S,ex,n,start,shQ,shO){const keep=id=>(S.questions.find(q=>q.i
 const BRAND='<div class="brand"><i><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M9 30.5C9 12 26 6 55 7V17C34 16 22 20 20 30.5Z"/><path fill="#4fb3e8" d="M9 33.5C9 52 26 58 55 57V47C34 48 22 44 20 33.5Z"/><path fill="#ff7a1a" d="M42 17.5Q44.9 29.1 56.5 32Q44.9 34.9 42 46.5Q39.1 34.9 27.5 32Q39.1 29.1 42 17.5Z"/></svg></i>EduHub</div>';
 const APPV='1.22.0';
 const CHANGES=[
- {v:'1.22.0',d:'27/12/2026',items:['Phụ huynh tra cứu kết quả kiểm tra bằng số điện thoại, không cần tài khoản; mỗi lần tra chỉ hiện một học sinh. Bật ở cuối trang Chấm bài','Danh sách học sinh có thêm cột số điện thoại phụ huynh: gõ tay, dán từ Excel, Zalo hoặc nạp từ file mẫu']},
+ {v:'1.22.0',d:'27/12/2026',items:['Phụ huynh tra cứu kết quả kiểm tra bằng số điện thoại và ngày sinh của con, không cần tài khoản; mỗi lần tra chỉ hiện một học sinh. Bật ở cuối trang Chấm bài','Danh sách học sinh có thêm cột số điện thoại phụ huynh: gõ tay, dán từ Excel, Zalo hoặc nạp từ file mẫu']},
  {v:'1.20.0',d:'27/12/2026',items:['Giao diện mới: hình minh hoạ đồ dùng học tập ở mỗi trang, mỗi mục một màu riêng, lối tắt lớn ở Tổng quan','Điện thoại: thanh dưới gọn còn 5 ô, các mục khác nằm trong Thêm; trang đăng nhập và trang vào phòng thi gọn hơn','Chữ nhỏ nhất 13px, tiêu đề giãn dòng để không dính dấu tiếng Việt; chữ trên nền màu đậm hơn, dễ đọc cả ở chế độ tối']},
  {v:'1.19.1',d:'25/12/2026',items:['Soạn theo sách giáo khoa: AI soạn đủ số câu hơn, trích dẫn trong đề ngắn hơn để đỡ tốn Xu']},
  {v:'1.19.0',d:'25/12/2026',items:['Soạn câu hỏi theo sách giáo khoa: nạp PDF sách vào Kho sách, chọn bài, AI chỉ soạn từ các trang của bài đó','Mỗi câu ghi số trang và câu trích trong sách làm căn cứ, bấm Xem trang để đối chiếu; phần mềm tự báo khi trích dẫn không có trong sách','Dùng được cho cả AI soạn câu hỏi và AI soạn nhanh cả đề']},
@@ -1849,7 +1849,7 @@ const TELOK=/^0\d{9,10}$/;
 const telFix=v=>String(v??'').split(/[,;\/\n]+/).map(x=>{let d=x.replace(/\D/g,'');if(/^84\d{9,10}$/.test(d))d='0'+d.slice(2);if(/^[1-9]\d{8}$/.test(d))d='0'+d;return TELOK.test(d)?d:x.trim()}).filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join(', ');
 const telList=v=>{const a=telFix(v).split(', ').filter(Boolean);return{ok:a.every(x=>TELOK.test(x)),list:a.filter(x=>TELOK.test(x))}};
 const phLink=()=>window.__EH_EXEC?'https://softviet.pro/#phuhuynh':BASE+'#phuhuynh';
-const phMsg=()=>`Kính gửi quý phụ huynh: xem kết quả kiểm tra của con tại ${phLink()} , nhập số điện thoại đã đăng ký với thầy cô.`;
+const phMsg=()=>`Kính gửi quý phụ huynh: xem kết quả kiểm tra của con tại ${phLink()} , nhập số điện thoại đã đăng ký với thầy cô${phAsk()?' và ngày sinh của con':''}.`;
 /* bài phụ huynh xem được: đã đóng phòng, có điểm, thầy cô không tắt */
 const phExams=()=>S.exams.filter(e=>e.status!=='Đang mở'&&!e.phOff&&e.sheets?.length&&!isDemoList(stuOf(e)));
 /* nhận xét cho phụ huynh: ghi tên nội dung, không ghi số chủ đề */
@@ -1857,25 +1857,27 @@ function phCmt(ten,ts){const w=ts.filter(x=>x.p<.5).slice(0,3).map(x=>stripTop(x
 function phRows(){const by={};phExams().forEach(e=>results(e).forEach(r=>{const k=e.cls+'|'+r.s.sbd;(by[k]=by[k]||[]).push({n:e.name,s:e.subj,d:e.at||0,t:r.sc.wait?null:r.sc.ten,c:r.sc.wait?'Bài có phần tự luận, thầy cô chưa chấm xong.':phCmt(r.sc.ten,topicStats(e,r))})}));
  const out=[];for(const[cls,l]of Object.entries(S.students)){if(isDemoList(l))continue;l.forEach(s=>telList(s.tel).list.forEach(tel=>out.push({tel,cls,sbd:s.sbd,name:s.name,dob:s.dob||'',ex:(by[cls+'|'+s.sbd]||[]).sort((a,b)=>b.d-a.d)})))}
  return out}
+/* mặc định hỏi thêm ngày sinh, trừ khi thầy cô tắt */
+const phAsk=()=>S.ph?.hoi!==false;
 let phT=0,phBusy=0;
 /* đưa lên sau khi dữ liệu chung đã lưu xong; chỉ gửi khi có thay đổi */
 function phLater(){if(!CL.tOn()||isStu()||!S.ph||phT)return;phT=setTimeout(()=>{phT=0;phPush()},15000)}
 async function phPush(force){if(!CL.tOn()||isStu()||!S.ph)return;if(phBusy){phLater();return}
  if(!S.ph.on&&!force&&!lsGet('eduhub.phh'))return;phBusy=1;
  try{if(force)await cloudPull(false);/* lấy điểm đồng nghiệp vừa sửa trước khi thay bảng chung */const on=!!S.ph.on;if(!CL.c.ph)CL.set(srvInfo(await api('ping',{key:CL.key})));if(!CL.c.ph)throw new Error('Máy chủ chưa có phần tra cứu cho phụ huynh.');
-  const rows=on?phRows():[],h=hsh(JSON.stringify([on,!!S.ph.hoi,rows]));if(!force&&lsGet('eduhub.phh')?.h===h)return;
-  const r=await api('ph.put',{rows,hoi:on&&S.ph.hoi?1:0},1);lsSet('eduhub.phh',{h,at:Date.now(),n:r.n,on});
+  const rows=on?phRows():[],h=hsh(JSON.stringify([on,phAsk(),rows]));if(!force&&lsGet('eduhub.phh')?.h===h)return;
+  const r=await api('ph.put',{rows,hoi:on&&phAsk()?1:0},1);lsSet('eduhub.phh',{h,at:Date.now(),n:r.n,on});
   if(force)toast(on?'Đã đưa kết quả lên cho phụ huynh ('+r.n+' số điện thoại).':'Đã tắt tra cứu và xoá kết quả khỏi trang phụ huynh.')}
  catch(e){if(force)toast(e.message)}finally{phBusy=0}}
 async function phSet(o){S.ph={...(S.ph||{}),...o};act('Tra cứu cho phụ huynh: '+(S.ph.on?'bật':'tắt'));save();render();await phPush(true);const c=document.getElementById('phcard');if(c)c.outerHTML=phCard(S.exams.find(e=>e.id===U.gEx))}
 function phCard(ex){const p=S.ph||{},l=ex?stuOf(ex):[],demo=isDemoList(l),no=l.filter(s=>!telList(s.tel).list.length).length,u=lsGet('eduhub.phh');
  return`<section class="card" id="phcard"><h2>4. Phụ huynh tra cứu kết quả</h2>${!CL.tOn()?'<p class="sm" style="margin:0 0 10px">Cần nối máy chủ EduHub thì phụ huynh mới tra cứu được.</p><button class="btn ac" data-act="netkey">Nối máy chủ</button>':`<label class="ck"><input type="checkbox" data-on="phon" ${p.on?'checked':''}>Cho phụ huynh xem kết quả bằng số điện thoại</label>
- ${p.on?`<label class="ck"><input type="checkbox" data-on="phhoi" ${p.hoi?'checked':''}>Hỏi thêm ngày sinh của con trước khi hiện kết quả (an toàn hơn)</label>
+ ${p.on?`<label class="ck"><input type="checkbox" data-on="phhoi" ${phAsk()?'checked':''}>Hỏi thêm ngày sinh của con trước khi hiện kết quả (nên bật, em chưa có ngày sinh thì hỏi số báo danh)</label>
  <label class="ck"><input type="checkbox" data-on="phex" data-id="${ex.id}" ${ex.phOff?'':'checked'}>Cho xem bài đang chọn: ${esc(ex.name)}</label>
  ${demo?'<p class="dupw">Lớp này đang dùng danh sách mẫu nên không đưa lên cho phụ huynh.</p>':no?`<p class="dupw">${no}/${l.length} em lớp ${esc(ex.cls)} chưa có số điện thoại phụ huynh.</p>`:''}
  <p class="sm">Địa chỉ gửi phụ huynh: <b class="code">${esc(phLink())}</b></p>
  <div class="btns"><button class="btn ac" data-act="phcopy">Chép tin nhắn gửi phụ huynh</button>${demo?'':`<button class="btn o" data-act="ros" data-v="${esc(ex.cls)}">Nhập số điện thoại lớp ${esc(ex.cls)}</button>`}<button class="btn o" data-act="phsync">Cập nhật ngay</button><a class="btn o" href="${esc(phLink())}" target="_blank" rel="noopener">Xem thử</a></div>
- <p class="note" style="margin:10px 0 0">${u?.on?'Cập nhật lần cuối lúc '+fT(u.at)+', '+u.n+' số điện thoại. ':''}Điểm sửa xong tự cập nhật khi trang này đang mở. Bài trong phòng thi đang mở chưa hiện cho phụ huynh. Một số có hai con thì trang hỏi thêm ngày sinh, mỗi lần chỉ hiện một em.</p>`:'<p class="note" style="margin:0">Phụ huynh nhập số điện thoại đã đăng ký là thấy điểm của con, không cần tài khoản. Không hiện tên hay điểm của em khác.</p>'}`}</section>`}
+ <p class="note" style="margin:10px 0 0">${u?.on?'Cập nhật lần cuối lúc '+fT(u.at)+', '+u.n+' số điện thoại. ':''}Điểm sửa xong tự cập nhật khi trang này đang mở. Bài trong phòng thi đang mở chưa hiện cho phụ huynh. Một số có hai con thì trang hỏi thêm ngày sinh, mỗi lần chỉ hiện một em.</p>`:'<p class="note" style="margin:0">Phụ huynh nhập số điện thoại đã đăng ký và ngày sinh của con là thấy điểm, không cần tài khoản. Không hiện tên hay điểm của em khác.</p>'}`}</section>`}
 /* trang của phụ huynh */
 const PH={st:null,need:'',err:'',tel:'',busy:0};
 function phPage(){clearInterval(ST.iv);clearInterval(ST.liv);Object.assign(ST,{kind:'ph',phase:'id',pin:'',sbd:'',sub:null,room:null});
