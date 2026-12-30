@@ -380,7 +380,7 @@ input[type=file]{font-size:14px;max-width:100%}input[type=file]::file-selector-b
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-{
+(async()=>{
 /* ---------- tiện ích ---------- */
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -600,8 +600,9 @@ function makeCodes(S,ex,n,start,shQ,shO){const keep=id=>(S.questions.find(q=>q.i
 /* ---------- phiên bản và nhật ký cập nhật ---------- */
 /* logo: hai trang sách mở tạo chữ E, tia sáng AI là nét giữa */
 const BRAND='<div class="brand"><i><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M9 30.5C9 12 26 6 55 7V17C34 16 22 20 20 30.5Z"/><path fill="#4fb3e8" d="M9 33.5C9 52 26 58 55 57V47C34 48 22 44 20 33.5Z"/><path fill="#ff7a1a" d="M42 17.5Q44.9 29.1 56.5 32Q44.9 34.9 42 46.5Q39.1 34.9 27.5 32Q39.1 29.1 42 17.5Z"/></svg></i>EduHub</div>';
-const APPV='1.23.0';
+const APPV='1.24.0';
 const CHANGES=[
+ {v:'1.24.0',d:'30/12/2026',items:['Dữ liệu trên máy chuyển sang kho IndexedDB: chứa được nhiều câu hỏi và hình hơn hẳn mức 5 MB trước đây']},
  {v:'1.23.0',d:'27/12/2026',items:['Giám sát phòng thi báo rõ em nào chưa vào, vắng, đã vào mà chưa bắt đầu, và em nào đang gặp lỗi','Báo cả khi có em gõ số báo danh không có trong lớp; đóng phòng xong có bảng thống kê em không có bài kèm lý do']},
  {v:'1.22.2',d:'27/12/2026',items:['Phụ huynh có hai con dùng chung một số điện thoại: trang chỉ hỏi năm sinh rồi hiện đúng em đó']},
  {v:'1.22.1',d:'27/12/2026',items:['Phụ huynh tra cứu kết quả chỉ cần số điện thoại; muốn hỏi thêm ngày sinh của con thì bật ở cuối trang Chấm bài']},
@@ -644,11 +645,28 @@ const SCHEMA=MIGR.at(-1).to;
 function runMig(S,keepCopy){const from=S.schema||((S.curr||1)>=2?2:1);const todo=MIGR.filter(m=>m.to>from);
  if(todo.length&&keepCopy){try{localStorage.setItem('eduhub.bak.truoc-v'+todo.at(-1).to,JSON.stringify(S))}catch(e){}}
  todo.forEach(m=>m.run(S));S.schema=SCHEMA;return todo.length}
-let S;
-try{S=JSON.parse(localStorage.getItem(K)||'null')}catch(e){S=null}
+/* ---------- kho dữ liệu: IndexedDB (rộng hàng GB); localStorage (khoảng 5 MB) chỉ còn là dự phòng ---------- */
+const KV={use:false,size:0,quota:0,dbp:null,
+ db(){return this.dbp||(this.dbp=new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),8000);const r=indexedDB.open('eduhub.kv',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{clearTimeout(t);ok(r.result)};r.onerror=()=>{clearTimeout(t);no(r.error)}}))},
+ async run(mode,f){const d=await this.db();return new Promise((ok,no)=>{const t=d.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q.result);t.onabort=t.onerror=()=>no(t.error||q.error)})},
+ get(k){return this.run('readonly',o=>o.get(k))},set(k,v){return this.run('readwrite',o=>o.put(v,k))},del(k){return this.run('readwrite',o=>o.delete(k))}};
+/* dấu vân tay của bản cũ trong localStorage, để biết bản cũ có ghi thêm sau khi chuyển kho hay không */
+const sig=t=>{if(t==null)return'none';let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};
+let writeWarned=0;const writeFail=()=>{if(!writeWarned++)setTimeout(()=>toast('Không ghi được dữ liệu vào máy này (bộ nhớ đầy hoặc bị chặn). Hãy tải bản sao lưu ngay.'),0)};
+function putState(t){if(!KV.use){try{localStorage.setItem(K,t)}catch(e){writeFail()}return}
+ KV.size=t.length;KV.set(K,t).then(()=>{if(!localStorage.getItem('eduhub.kv'))try{localStorage.setItem('eduhub.kv',sig(localStorage.getItem(K)))}catch(e){}},writeFail)}
+let S,raw=null;const moved=localStorage.getItem('eduhub.kv'),oldRaw=localStorage.getItem(K);
+try{raw=await KV.get(K);KV.use=true}catch(e){}
+if(moved&&!KV.use){document.body.innerHTML='<p style="padding:24px;font:16px/1.5 sans-serif">Chưa đọc được kho dữ liệu của EduHub. Đóng các thẻ EduHub khác rồi tải lại trang. Dữ liệu của bạn chưa bị thay đổi.</p>';return}
+if(raw==null||(moved&&oldRaw!=null&&sig(oldRaw)!==moved))raw=oldRaw;
+try{S=JSON.parse(raw||'null')}catch(e){S=null}
 const hadData=!!(S&&S.v===1);
 if(!hadData)S=seedData();
 runMig(S,hadData);
+/* lần đầu chạy bản mới: chép dữ liệu sang IndexedDB, đọc lại đối chiếu rồi mới đánh dấu; bản cũ vẫn giữ nguyên trong localStorage */
+if(KV.use&&hadData&&moved!==sig(oldRaw)){try{const t=JSON.stringify(S);await KV.set(K,t);if(await KV.get(K)!==t)throw 0;localStorage.setItem('eduhub.kv',sig(oldRaw))}catch(e){KV.use=false}}
+if(KV.use){KV.size=(raw||'').length;try{navigator.storage?.persist?.();navigator.storage?.estimate?.().then(e=>{KV.quota=e.quota||0})}catch(e){}}
 /* ---------- Google Drive (Apps Script): cấu hình ---------- */
 const EDUHUB_API='https://script.google.com/macros/s/AKfycbxL8evIu3p3hE0I80JtyIXkr_tLbN6T0RDPzA7AXmoKgU9X8mlwQH5KlcBTRr4sc5bjtw/exec';/* Sau khi triển khai Apps Script, dán URL ứng dụng web vào giữa hai dấu nháy: mọi máy, kể cả máy học sinh, tự nối vào máy chủ */
 const QAPI=(()=>{try{return new URLSearchParams(location.search).get('api')||''}catch(e){return''}})();
@@ -661,8 +679,8 @@ let cloudT=0,cloudBusy=0,cloudLast='';
 const LIVE=()=>HOSTED||CL.tOn();
 function cloudDirty(){if(!CL.tOn())return;if(!CL.c.dirty)CL.set({dirty:1});if(!cloudT)cloudT=setTimeout(()=>{cloudT=0;cloudPush()},8000)}
 /* nhịp báo có mặt của học sinh: ghi trên máy ngay, đẩy lên máy chủ 90 giây một lần (kết thúc buổi học thì save() đẩy luôn) */
-let hbT=0;function saveHb(){if(isStu())return;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}if(!CL.tOn())return;if(!CL.c.dirty)CL.set({dirty:1});if(!hbT)hbT=setTimeout(()=>{hbT=0;cloudPush()},90000)}
-let quotaWarned=0;const save=()=>{if(isStu())return;(S.questions||[]).forEach(q=>{if(!q.st)normQ(q)});cloudDirty();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){if(!quotaWarned++)setTimeout(()=>toast('Bộ nhớ trình duyệt đã đầy (thường do nhiều hình công thức). Bản thật lưu trên máy chủ.'),0)}};
+let hbT=0;function saveHb(){if(isStu())return;putState(JSON.stringify(S));if(!CL.tOn())return;if(!CL.c.dirty)CL.set({dirty:1});if(!hbT)hbT=setTimeout(()=>{hbT=0;cloudPush()},90000)}
+const save=()=>{if(isStu())return;(S.questions||[]).forEach(q=>{if(!q.st)normQ(q)});cloudDirty();putState(JSON.stringify(S))};
 S.sec.passes??=2;S.lhist??=[];S.media??={};S.omml??={};
 setTimeout(()=>[...(S.questions||[]),...(S.pending||[])].forEach(q=>{q.text=healTex(q.text);q.sol=healTex(q.sol);if(q.ans!=null)q.ans=healTex(q.ans);q.opts=(q.opts||[]).map(healTex)}),0);/* chữa công thức hỏng đã lưu từ bản trước */
 const ARTF='https://claude.ai/artifact/RL5cXZ2PsRczLDywwXhp1W';
@@ -838,7 +856,7 @@ function mergeState(loc,srv,base){base=base||{};const out={...srv};
     o[p]=J(L[p])===bh?R[p]:L[p]}out[k]=o;continue}
   out[k]=B.h&&J(L)===B.h?R:L}
  return out}
-function useState(d){const mu=S.users.find(x=>x.id===S.me);let me=S.me;const cur=S.cur,sess=S.sessions.find(x=>x.id===S.cur);S=d;runMig(S,true);if(mu&&!S.users.some(x=>x.id===me)){const o=S.users.find(x=>x.email===mu.email);if(o){me=o.id;if(sess)sess.uid=me}else S.users.push(mu)}S.me=me;S.cur=cur;if(sess&&!S.sessions.some(x=>x.id===cur))S.sessions.push(sess);S.sec.passes??=2;S.lhist??=[];S.media??={};S.omml??={};S.pending??=[];cloudLast=JSON.stringify(S);try{localStorage.setItem(K,cloudLast)}catch(e){}}
+function useState(d){const mu=S.users.find(x=>x.id===S.me);let me=S.me;const cur=S.cur,sess=S.sessions.find(x=>x.id===S.cur);S=d;runMig(S,true);if(mu&&!S.users.some(x=>x.id===me)){const o=S.users.find(x=>x.email===mu.email);if(o){me=o.id;if(sess)sess.uid=me}else S.users.push(mu)}S.me=me;S.cur=cur;if(sess&&!S.sessions.some(x=>x.id===cur))S.sessions.push(sess);S.sec.passes??=2;S.lhist??=[];S.media??={};S.omml??={};S.pending??=[];cloudLast=JSON.stringify(S);putState(cloudLast)}
 async function cloudPush(force){if(!CL.tOn()||isStu())return;if(!force&&!CL.c.ver){if(!U._first)cloudPull(false);return}let data=JSON.stringify(S);if(!force&&data===cloudLast){if(CL.c.dirty)CL.set({dirty:0});return}if(cloudBusy){if(!cloudT)cloudT=setTimeout(()=>{cloudT=0;cloudPush(force)},3000);return}
  cloudBusy=1;CL.set({dirty:1});U.cs='Đang lưu lên Drive…';cloudBadge();let merged=0;
  try{let r=await api('state.put',{base:CL.c.ver||0,force:!!force,data},1);
@@ -1733,10 +1751,10 @@ function doLogin(em,pw){
 }
 
 /* ---------- tổng quan ---------- */
-function storeUse(){let n=0;try{n=(localStorage.getItem(K)||'').length}catch(e){}return n}
-function dataCard(){const n=storeUse(),cap=5e6,pc=Math.min(100,Math.round(n/cap*100));const last=S.lastBk;const days=last?Math.floor((Date.now()-last)/DAY):null;
+function storeUse(){if(KV.use)return KV.size;let n=0;try{n=(localStorage.getItem(K)||'').length}catch(e){}return n}
+function dataCard(){const n=storeUse(),cap=KV.use?(KV.quota||1e9):5e6,pc=Math.min(100,Math.round(n/cap*100));const last=S.lastBk;const days=last?Math.floor((Date.now()-last)/DAY):null;
  return`<section class="card"><div class="hd"><h2>Dữ liệu và sao lưu</h2><button class="btn sm o" data-act="whatsnew">Phiên bản ${APPV} · Có gì mới</button></div>
- <div class="smeter${pc>=80?' hi':''}"><i style="width:${Math.max(2,pc)}%"></i></div><p class="sm" style="margin:6px 0 10px">Bộ nhớ trình duyệt đã dùng khoảng <b>${n<1e6?Math.max(1,Math.round(n/1e3))+' KB':(n/1e6).toFixed(1)+' MB'}</b> trên khoảng 5 MB (${pc}%).${pc>=80?' Sắp đầy: nên sao lưu và xoá bớt hình không dùng.':''}</p>
+ <div class="smeter${pc>=80?' hi':''}"><i style="width:${Math.max(2,pc)}%"></i></div><p class="sm" style="margin:6px 0 10px">Bộ nhớ trình duyệt đã dùng khoảng <b>${n<1e6?Math.max(1,Math.round(n/1e3))+' KB':(n/1e6).toFixed(1)+' MB'}</b> trên khoảng ${cap>=1e9?(cap/1e9).toFixed(1)+' GB':Math.round(cap/1e6)+' MB'} (${pc}%).${pc>=80?' Sắp đầy: nên sao lưu và xoá bớt hình không dùng.':''}</p>
  <p class="sm" style="margin:0 0 10px">${last?`Sao lưu gần nhất: ${fD(last)}${days>=7?` · <b style="color:var(--orx)">đã ${days} ngày</b>`:''}.`:'<b style="color:var(--orx)">Chưa sao lưu lần nào.</b>'} ${CL.tOn()?'Dữ liệu tự lưu lên Google Drive; tải thêm bản sao lưu trước mỗi kỳ kiểm tra cho chắc.':'Dữ liệu chỉ nằm trong trình duyệt của máy này; xoá dữ liệu trình duyệt là mất. Nên sao lưu mỗi tuần.'}</p>
  <div class="btns"><button class="btn ac" data-act="bkdl">Tải bản sao lưu (.json)</button><label class="btn o">Khôi phục từ file<input type="file" accept=".json,application/json" data-on="restorefile" hidden></label></div></section>`+aiSrcCard()+cloudCard()+walletCard()}
 function vHome(){
@@ -3026,7 +3044,7 @@ const A={
   if(S.exams.some(e=>e.status==='Đang mở')||S.lesson){toast('Đóng phòng thi và kết thúc buổi học trước đã.');return}
   toast('Đang lưu lên Google Drive…');const t=Date.now();S.sessions.forEach(s=>{if(s.id===S.cur&&!s.end)s.end=t});save();for(let i=0;i<20&&cloudBusy;i++)await wait(1000);await cloudPush();for(let i=0;i<20&&cloudBusy;i++)await wait(1000);
   if(CL.c.dirty||JSON.stringify(S)!==cloudLast){const c=S.sessions.find(s=>s.id===S.cur);if(c)c.end=null;toast('Chưa lưu được lên Drive nên chưa xoá gì. Kiểm tra mạng rồi thử lại.');return}
-  clearTimeout(cloudT);Object.keys(localStorage).filter(k=>k.startsWith('eduhub.')).forEach(k=>localStorage.removeItem(k));location.replace(location.pathname)},true),
+  clearTimeout(cloudT);if(KV.use){try{await KV.del(K);await KV.del('eduhub.bak.truoc-khoi-phuc')}catch(e){toast('Chưa xoá được kho dữ liệu trên máy. Thử lại.');return}}Object.keys(localStorage).filter(k=>k.startsWith('eduhub.')).forEach(k=>localStorage.removeItem(k));location.replace(location.pathname)},true),
  doout:b=>{const t=Date.now();S.sessions.forEach(s=>{if(!s.end&&(s.id===S.cur||(b.dataset.v==='all'&&s.uid===S.me)))s.end=t});S.me=null;S.cur=null;save();closeM();LS={mode:'in',err:'',otp:null};history.replaceState(null,'',location.pathname+location.search);renderLogin();toast('Đã đăng xuất. Phiên đã được ghi vào nhật ký.')},
  accf:b=>{U.accF=b.dataset.v;render()},
  approve:b=>{const u=S.users.find(x=>x.id===b.dataset.id);u.status='ok';act('Duyệt tài khoản '+u.name);render();toast('Đã duyệt '+u.name+'. Nhắn cho người này biết để đăng nhập.')},
@@ -3313,7 +3331,7 @@ const ON={
   ta.value=before+(before&&!before.endsWith('\n')?'\n':'')+'[[img:'+id+']]'+(after&&!after.startsWith('\n')?'\n':'')+after;ta.dispatchEvent(new Event('input',{bubbles:true}));toast('Đã chèn hình, hình sẽ canh giữa.')}catch(e){toast('Không đọc được ảnh này.')}},
  restorefile:async el=>{const f=el.files?.[0];el.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){toast('File không đọc được.');return}
   const d=o?.data||o;if(!d||d.v!==1||!Array.isArray(d.questions)||!Array.isArray(d.users)){toast('Đây không phải file sao lưu của EduHub.');return}
-  ask('Khôi phục dữ liệu từ file?',`File lập lúc ${o.at?new Date(o.at).toLocaleString('vi-VN'):'không rõ'}, ${d.questions.length} câu hỏi, ${(d.exams||[]).length} bài kiểm tra. Dữ liệu hiện tại sẽ được thay; phần mềm giữ một bản sao dữ liệu hiện tại trong máy trước khi thay.`,'Khôi phục',()=>{try{localStorage.setItem('eduhub.bak.truoc-khoi-phuc',JSON.stringify(S))}catch(e){}
+  ask('Khôi phục dữ liệu từ file?',`File lập lúc ${o.at?new Date(o.at).toLocaleString('vi-VN'):'không rõ'}, ${d.questions.length} câu hỏi, ${(d.exams||[]).length} bài kiểm tra. Dữ liệu hiện tại sẽ được thay; phần mềm giữ một bản sao dữ liệu hiện tại trong máy trước khi thay.`,'Khôi phục',()=>{if(KV.use)KV.set('eduhub.bak.truoc-khoi-phuc',JSON.stringify(S)).catch(()=>{});else try{localStorage.setItem('eduhub.bak.truoc-khoi-phuc',JSON.stringify(S))}catch(e){}
    const me=S.me;S=d;runMig(S,false);S.me=S.users.some(u=>u.id===me)?me:S.me;save();render();toast('Đã khôi phục dữ liệu.')},true)},
  kimport:async el=>{const ex=exOf(el.dataset.x);const f=el.files?.[0];el.value='';if(!f||!ex)return;let data=null;
   try{if(/\.(xlsx|xls)$/i.test(f.name)){await lib('xlsx');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});data=parseKeyRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false}))}
@@ -3337,11 +3355,11 @@ setInterval(()=>{if(S.me&&!isStu()&&Date.now()-lastAct>(S.sec.ttl||8)*36e5){cons
 if(S.me&&!S.sessions.some(s=>s.id===S.cur&&!s.end)){S.me=null;S.cur=null}
 S.recs.forEach(r=>delete r.up);
 SGK.load();
-window.__eh={SGK,sgkDongMuc,sgkDoan,U,sbdOf,rosParse,get S(){return S},get ST(){return ST},endOf:x=>endOf(x),exportPack,makeDocx,keyBlocks,tex2omml,smAutoMap,smComments,render,mkQ,ehSVG,omrRead,svgToBlob,fakeFill,shCfg,EHL,qPool,inScope,canEditQ,mergeState,CL,api,cloudPush,cloudPull,cloudBankGet,cloudListsGet,parseLoose,healTex,tidyAI,bigTex,figSVG,drawFigs,fromAI,geminiAsk,get SC(){return SC},readDocx:typeof readDocx!=="undefined"?readDocx:null,parseStd,fmt};
+window.__eh={KV,SGK,sgkDongMuc,sgkDoan,U,sbdOf,rosParse,get S(){return S},get ST(){return ST},endOf:x=>endOf(x),exportPack,makeDocx,keyBlocks,tex2omml,smAutoMap,smComments,render,mkQ,ehSVG,omrRead,svgToBlob,fakeFill,shCfg,EHL,qPool,inScope,canEditQ,mergeState,CL,api,cloudPush,cloudPull,cloudBankGet,cloudListsGet,parseLoose,healTex,tidyAI,bigTex,figSVG,drawFigs,fromAI,geminiAsk,get SC(){return SC},readDocx:typeof readDocx!=="undefined"?readDocx:null,parseStd,fmt};
 if(S.lesson)lessonLoop();
 render();
 if(CL.tOn()&&!isStu()&&S.me){setTimeout(()=>cloudPull(false),600);setTimeout(()=>loadWallet(true),1500)}
-}
+})();
 </script>
 </body>
 </html>
