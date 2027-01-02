@@ -373,6 +373,9 @@ input[type=file]{font-size:14px;max-width:100%}input[type=file]::file-selector-b
 .stu:has(.jh){background:linear-gradient(var(--sky) 0 310px,var(--pg) 310px)}
 .jh{display:grid;justify-items:center;margin-bottom:-16px}.jh .scene{width:310px}.jh+.card{margin-top:0!important}
 .okc{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:var(--okt);color:var(--ok);display:grid;place-items:center}.okc svg{width:46px;height:46px}
+.qnguon{display:block;width:100%;text-align:right;font-size:11px;font-style:italic;font-weight:400;opacity:.65;line-height:1.35;margin-top:2px}
+.qstem,.q li>span,.q .mu.sm,.po,.ds>span:first-child,.opt span{text-align:justify}
+.opt span{flex:1}
 </style>
 
 <div id="app"></div>
@@ -600,8 +603,9 @@ function makeCodes(S,ex,n,start,shQ,shO){const keep=id=>(S.questions.find(q=>q.i
 /* ---------- phiên bản và nhật ký cập nhật ---------- */
 /* logo: hai trang sách mở tạo chữ E, tia sáng AI là nét giữa */
 const BRAND='<div class="brand"><i><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M9 30.5C9 12 26 6 55 7V17C34 16 22 20 20 30.5Z"/><path fill="#4fb3e8" d="M9 33.5C9 52 26 58 55 57V47C34 48 22 44 20 33.5Z"/><path fill="#ff7a1a" d="M42 17.5Q44.9 29.1 56.5 32Q44.9 34.9 42 46.5Q39.1 34.9 27.5 32Q39.1 29.1 42 17.5Z"/></svg></i>EduHub</div>';
-const APPV='1.24.0';
+const APPV='1.24.1';
 const CHANGES=[
+ {v:'1.24.1',d:'02/01/2027',items:['Nguồn trích dẫn hiện chữ nhỏ ở góc phải dưới câu hỏi (cả trên web và khi xuất Word)','Nội dung câu hỏi và phương án được canh đều']},
  {v:'1.24.0',d:'30/12/2026',items:['Dữ liệu trên máy chuyển sang kho IndexedDB: chứa được nhiều câu hỏi và hình hơn hẳn mức 5 MB trước đây']},
  {v:'1.23.0',d:'27/12/2026',items:['Giám sát phòng thi báo rõ em nào chưa vào, vắng, đã vào mà chưa bắt đầu, và em nào đang gặp lỗi','Báo cả khi có em gõ số báo danh không có trong lớp; đóng phòng xong có bảng thống kê em không có bài kèm lý do']},
  {v:'1.22.2',d:'27/12/2026',items:['Phụ huynh có hai con dùng chung một số điện thoại: trang chỉ hỏi năm sinh rồi hiện đúng em đó']},
@@ -715,7 +719,9 @@ function segs(t){const out=[];const push=(fig,x)=>{if(!fig&&out.length&&!out.at(
    if(md&&!md.eq&&(alone||(md.w||0)>=FIGW)){if(cur.trim())push(0,cur.trim());cur='';had=true;out.push({fig:1,s:p})}else cur+=p});
   if(cur.trim()||!had)push(0,had?cur.trim():cur.replace(/\s+$/,''))});
  return out}
-function fmt(t){t=fixNegAll(t);return segs(t).map(g=>g.fig?`<span class="qfig">${fmtL(g.s)}</span>`:fmtL(g.s).replace(/\n/g,'<br>')).join('')}
+/* dòng cuối “Nguồn: …” của câu hỏi được đặt ở góc phải dưới câu */
+function tachNguon(t){const s=String(t??''),m=s.match(/\n[ \t]*(Nguồn: [^\n]+?)\s*$/);return m?[s.slice(0,m.index),`<span class="qnguon">${esc(m[1])}</span>`]:[s,'']}
+function fmt(t){t=fixNegAll(t);const[than,ng]=tachNguon(t);if(ng)return fmt(than)+ng;return segs(t).map(g=>g.fig?`<span class="qfig">${fmtL(g.s)}</span>`:fmtL(g.s).replace(/\n/g,'<br>')).join('')}
 function fmtL(t){return String(t??'').split(TOK).map(p=>{if(!p)return'';if(/^\$[^$]+\$$/.test(p)){const x=p.slice(1,-1);return`<span class="tex" data-tex="${esc(x)}">${esc(x)}</span>`}const m=p.match(/^\[\[img:([a-z0-9]+)\]\]$/);if(m){const md=mediaOf(m[1]);if(md&&/^data:image\//.test(md.src||''))return`<img class="qimg" src="${md.src}" alt="${md.eq?'Công thức':'Hình minh hoạ'}"${md.h?` style="height:${Math.max(12,Math.round(md.h*4/3))}px"`:''}>`;return`<span class="chip wa">${md?.eq?'Công thức MathType chưa hiển thị':'Hình chưa hiển thị'}</span>`}return esc(p)}).join('')}
 const plain=t=>String(t??'').replace(/\$([^$]+)\$/g,'$1').replace(/\[\[img:[a-z0-9]+\]\]/g,'[công thức]');
 const tokIds=t=>[...String(t??'').matchAll(/\[\[img:([a-z0-9]+)\]\]/g)].map(m=>m[1]);
@@ -2052,12 +2058,13 @@ function bankList(){const sc=U.bScope||'to';return qPool(sc,U.bS,U.bG).filter(q=
 /* số cột phương án theo độ dài như đề in: ngắn 4 cột, vừa 2 cột, dài 1 cột */
 function optCols(opts){const w=Math.max(0,...(opts||[]).map(o=>tokIds(o).length?30:String(o).replace(/\\begin\{[a-z]+\}|\\end\{[a-z]+\}/g,'').replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g,(m,a,b)=>a.length>b.length?a:b).replace(/\\\\.*$/s,'').replace(/\\[A-Za-z]+/g,'x').replace(/[${}^_\\]/g,'').length));return w<=14?4:w<=42?2:1}
 function qCard(q,ex,o){
+ const[than,nguon]=tachNguon(q.text);
  const typ=q.type==='TN'?'':'';
  let body='';
  if(q.type==='TN')body=`<ol class="o${optCols(q.opts)}">${q.opts.map((o,i)=>`<li class="${q.ans===L[i]?'c':''}"><b class="ol">${L[i]}.</b><span>${fmt(o)}</span></li>`).join('')}</ol>`;
  else if(q.type==='DS')body=`<ol style="grid-template-columns:minmax(0,1fr)">${q.opts.map((o,i)=>`<li><b class="ol">${'abcd'[i]})</b><span>${fmt(o)}</span> <b class="${q.ans[i]==='Đ'?'chip ok':'chip bad'}" style="font-size:12px;margin-left:auto;flex:none">${q.ans?.[i]==='Đ'?'Đúng':q.ans?.[i]==='S'?'Sai':'Chưa có'}</b></li>`).join('')}</ol>`;
  else body=`<div class="sm" style="margin-top:6px"><b>${q.type==='TL'?'Hướng dẫn chấm':'Đáp án'}:</b> ${q.ans?(q.type==='TL'?'<br>':'')+fmt(q.ans):'—'}</div>`;
- return`<div class="q"${o?.id?` id="qc-${o.id}"`:''}><div class="qm">${o?.no?`<span class="qno">${o.no}</span>`:''}<span class="chip sk">${TYPE[q.type]}</span><span class="chip">${LV[q.lv]}</span>${q.pts?`<span class="chip or">${vn(q.pts)} điểm</span>`:''}${q.src==='AI'?'<span class="chip or">AI</span>':q.src!=='Mẫu'?`<span class="chip">${esc(q.src)}</span>`:''}<span class="mu sm" style="margin-left:auto">${esc(topicName(q).slice(0,48))}</span></div><div class="qt">${fmt(q.text)}</div>${q.fw?`<div class="dupw">${esc(q.fw)}</div>`:''}${body}${q.sol?`<div class="mu sm"><b>Lời giải:</b> ${fmt(q.sol)}</div>`:''}${q.sgk?`<div class="mu sm"><b>Căn cứ SGK:</b> ${esc(q.sgk.n)}${q.sgk.p?', trang '+q.sgk.p:''}${q.sgk.q?' “'+fmt(q.sgk.q)+'”':''}${q.sgk.p&&SGK.get(q.sgk.b)?` <button class="btn sm o" data-act="sgktr" data-id="${q.sgk.b}" data-p="${q.sgk.p}">Xem trang</button>`:''}</div>`:''}${ex||''}</div>`;
+ return`<div class="q"${o?.id?` id="qc-${o.id}"`:''}><div class="qm">${o?.no?`<span class="qno">${o.no}</span>`:''}<span class="chip sk">${TYPE[q.type]}</span><span class="chip">${LV[q.lv]}</span>${q.pts?`<span class="chip or">${vn(q.pts)} điểm</span>`:''}${q.src==='AI'?'<span class="chip or">AI</span>':q.src!=='Mẫu'?`<span class="chip">${esc(q.src)}</span>`:''}<span class="mu sm" style="margin-left:auto">${esc(topicName(q).slice(0,48))}</span></div><div class="qt">${fmt(than)}</div>${q.fw?`<div class="dupw">${esc(q.fw)}</div>`:''}${body}${nguon}${q.sol?`<div class="mu sm"><b>Lời giải:</b> ${fmt(q.sol)}</div>`:''}${q.sgk?`<div class="mu sm"><b>Căn cứ SGK:</b> ${esc(q.sgk.n)}${q.sgk.p?', trang '+q.sgk.p:''}${q.sgk.q?' “'+fmt(q.sgk.q)+'”':''}${q.sgk.p&&SGK.get(q.sgk.b)?` <button class="btn sm o" data-act="sgktr" data-id="${q.sgk.b}" data-p="${q.sgk.p}">Xem trang</button>`:''}</div>`:''}${ex||''}</div>`;
 }
 function vBank(){
  const u=meU(),lead=isLead(u),sc=lead||U.bScope!=='duyet'?(U.bScope||'to'):'to';U.bScope=sc;
@@ -2218,7 +2225,7 @@ function simState(ex,s){const c=ex.codes[(S.students[ex.cls]||[]).findIndex(x=>x
 function previewHtml(ex,sbd){const room=roomSnap(ex);const r=U.real[ex.pin]?.[sbd];let st=r;if(!st){const s=ex.live?.list.find(x=>x.sbd===sbd);if(!s)return'<div class="empty">Không còn dữ liệu của học sinh này.</div>';st=simState(ex,s)}
  const c=room.codes.find(x=>x.code===st.code)||room.codes[0];const items=flatQ(c);const it=items[Math.max(0,Math.min(st.cur||0,items.length-1))];const v=(st.ans||{})[it.k]||'';const mm=x=>pad(Math.floor(x/60))+':'+pad(x%60);
  const ansUI=it.type==='TN'?it.opts.map((o,i)=>`<div class="po ${v===L[i]?'on':''}">${L[i]}. ${fmt(o)}</div>`).join(''):it.type==='DS'?it.opts.map((o,i)=>`<div class="po ${/[ĐS]/.test(v[i]||'')?'on':''}">${'abcd'[i]}) ${fmt(o)} — <b>${v[i]==='Đ'?'Đúng':v[i]==='S'?'Sai':'…'}</b></div>`).join(''):`<div class="po ${v?'on':''}">Trả lời: <b>${esc(v||'…')}</b></div>`;
- return`<div id="pvscr"><div class="prev"><div class="ph"><span>${esc(st.sbd)} · mã ${esc(st.code)}</span><span>${st.online===false?'● Mất mạng':'● Trực tuyến'}</span><b>${st.submitted?'Đã nộp':mm(st.remain||0)}</b></div><div class="pb"><b>${it.label} · ${(st.cur||0)+1}/${items.length}</b><div>${fmt(it.text)}</div>${ansUI}<div class="pn">${items.map((x,i)=>`<i class="${answered(x,(st.ans||{})[x.k])?'a':''} ${i===st.cur?'c':''}">${i+1}</i>`).join('')}</div></div></div>
+ return`<div id="pvscr"><div class="prev"><div class="ph"><span>${esc(st.sbd)} · mã ${esc(st.code)}</span><span>${st.online===false?'● Mất mạng':'● Trực tuyến'}</span><b>${st.submitted?'Đã nộp':mm(st.remain||0)}</b></div><div class="pb"><b>${it.label} · ${(st.cur||0)+1}/${items.length}</b><div class="qstem">${fmt(tachNguon(it.text)[0])}</div>${ansUI}${tachNguon(it.text)[1]}<div class="pn">${items.map((x,i)=>`<i class="${answered(x,(st.ans||{})[x.k])?'a':''} ${i===st.cur?'c':''}">${i+1}</i>`).join('')}</div></div></div>
  <div class="fr" style="margin-top:12px">${fig(Object.keys(st.ans||{}).length+'/'+items.length,'câu đã làm')}${fig(st.viol||0,'lần rời màn hình')}${fig(st.online===false?'Mất':'Ổn','mạng')}</div>${st.lastV?`<p class="sm">Vi phạm gần nhất: ${esc(st.lastV)}</p>`:''}${r?'':'<p class="note">Học sinh giả lập: màn hình là mô phỏng.</p>'}</div>
  <div class="btns"><input type="text" id="pvmsg" placeholder="Nhắn riêng cho học sinh này" style="flex:1;min-width:200px"><button class="btn sm" data-act="pmsg" data-sbd="${esc(sbd)}" data-id="${ex.id}">Gửi nhắc nhở</button></div>${(()=>{const g=(ex.grants||{})[sbd]||{};return`<div class="btns" style="margin-top:8px"><button class="btn sm o" data-act="grant" data-k="min" data-sbd="${esc(sbd)}" data-id="${ex.id}">Cộng 5 phút${g.addMin?' (đã cộng '+g.addMin+')':''}</button><button class="btn sm o" data-act="grant" data-k="entry" data-sbd="${esc(sbd)}" data-id="${ex.id}">Cấp thêm 1 lượt vào${g.entries?' (đã cấp '+g.entries+')':''}</button><button class="btn sm o" data-act="grant" data-k="late" data-sbd="${esc(sbd)}" data-id="${ex.id}" ${g.late?'disabled':''}>${g.late?'Đã cho vào trễ':'Cho vào trễ'}</button></div>`})()}`}
 function updPreview(full){if(!U.pv)return;const ex=S.exams.find(e=>e.id===U.pv.id);const el=document.getElementById('pvbox');if(!ex||!el)return;if(!full){const tmp=document.createElement('div');tmp.innerHTML=previewHtml(ex,U.pv.sbd);const a=tmp.querySelector('#pvscr'),b=el.querySelector('#pvscr');if(a&&b){b.replaceWith(a);return}}const keep=document.getElementById('pvmsg')?.value||'';const f=document.activeElement?.id==='pvmsg';el.innerHTML=previewHtml(ex,U.pv.sbd);const m=document.getElementById('pvmsg');if(m){m.value=keep;if(f)m.focus()}}
@@ -2794,7 +2801,7 @@ function stuExamView(){const c=ST.room.codes.find(x=>x.code===ST.code)||ST.room.
  <div class="stu-foot"><button class="btn o" data-act="sprev" ${ST.cur?'':'disabled'}>Câu trước</button><button class="btn ac" data-act="ssubmit">Nộp bài</button><button class="btn" data-act="snext" ${ST.cur<items.length-1?'':'disabled'}>Câu sau</button></div>`;
  stuShell(`<div class="offb" id="fsbar" hidden>Bài thi chưa toàn màn hình. <button class="btn sm ac" data-act="sfull">Mở toàn màn hình</button></div>${onl()?'':'<div class="offb">Mất mạng. Bài vẫn lưu trên máy này và tự gửi khi có mạng lại. Em cứ làm tiếp.</div>'}${ST.msg?`<div class="card t" style="border-color:var(--or)"><b>Thầy cô nhắn:</b> ${esc(ST.msg)}</div>`:''}
  <div class="hd" style="margin:0"><h2 style="font-size:19px">${it.label} <span class="mu sm">· ${ST.cur+1}/${items.length}</span></h2><span class="sm mu" id="ssave">${saveLine()}</span></div>
- <section class="card"><div style="font-size:18px;margin-bottom:14px;font-weight:500">${fmt(it.text)}</div>${answerUI(it,a[it.k])}</section>
+ <section class="card"><div class="qstem" style="font-size:18px;margin-bottom:14px;font-weight:500">${fmt(tachNguon(it.text)[0])}</div>${answerUI(it,a[it.k])}${tachNguon(it.text)[1]}</section>
  <div class="qnav">${items.map((x,i)=>`<button class="${answered(x,a[x.k])?'a':''} ${i===ST.cur?'c':''}" data-act="snav" data-v="${i}" aria-label="${x.label}">${i+1}</button>`).join('')}</div>
  ${ST.room.tl?.length?`<button class="btn o" data-act="stl">Xem ${ST.room.tl.length} câu tự luận (làm trên giấy)</button>`:''}
  ${HOSTED?'':`<p class="note">Bản mẫu: <button class="btn sm o" data-act="soff">${ST.simOff?'Bật lại mạng':'Thử ngắt mạng'}</button> để xem bài được giữ khi rớt mạng.</p>`}${ST.idleQ!=null?idleHtml():''}${ST.room.wm?`<div class="wm" aria-hidden="true">${Array.from({length:40},()=>`<span>${esc(ST.sbd)} · ${esc(ST.name)}</span>`).join('')}</div>`:''}`,top);if(!ST.fsBusy)paintFs()}
@@ -2847,7 +2854,7 @@ let tT;function toast(m,label,fn){const t=$('#toast');t.textContent=m;U._tfn=fn|
 function headOf(ex){const h=ex.head||{};return{so:h.so||'SỞ GIÁO DỤC VÀ ĐÀO TẠO AN GIANG',truong:h.truong||'TRƯỜNG THPT NGUYỄN TRUNG TRỰC 1',loai:h.loai||'ĐỀ CHÍNH THỨC',ky:h.ky||'KIỂM TRA',mon:h.mon||('Môn: '+ex.subj+' '+ex.grade),tg:h.tg||('Thời gian làm bài: '+(ex.set?.time||45)+' phút'),note:h.note??'Thí sinh không được sử dụng tài liệu. Cán bộ coi thi không giải thích gì thêm.'}}
 function optLayout(opts){const len=opts.map(o=>plain(o).length+(String(o).match(TOK)?8:0));const mx=Math.max(...len,0);return mx<=20?4:mx<=46?2:1}
 function optParas(opts,labels){const per=optLayout(opts);const out=[];const tabs=per===4?[2551,4819,7087]:per===2?[4819]:null;
- for(let k=0;k<opts.length;k+=per){const runs=[];for(let j=k;j<Math.min(k+per,opts.length);j++){if(j>k)runs.push({tab:1});runs.push({t:labels[j]+' ',b:1},{rich:opts[j]})}out.push({runs,tabs,ind:283,after:20})}return out}
+ for(let k=0;k<opts.length;k+=per){const runs=[];for(let j=k;j<Math.min(k+per,opts.length);j++){if(j>k)runs.push({tab:1});runs.push({t:labels[j]+' ',b:1},{rich:opts[j]})}out.push({runs,tabs,ind:283,after:20,j:per===1?1:0})}return out}
 function headBlocks(ex,code,nCau){const h=headOf(ex);
  return[{tbl:[[[{t:h.so,c:1,sz:12,after:0},{t:h.truong,c:1,b:1,sz:12,after:40},{t:h.loai,c:1,b:1,sz:12,after:0},{t:'(Đề có '+nCau+' câu)',c:1,i:1,sz:11,after:0}],[{t:h.ky,c:1,b:1,sz:12,after:0},{t:h.mon,c:1,b:1,sz:12,after:0},{t:h.tg,c:1,i:1,sz:12,after:0},{t:'(không kể thời gian phát đề)',c:1,i:1,sz:11,after:0}]]],widths:[4250,5274]},
   {t:'',after:60},
@@ -2857,12 +2864,12 @@ function richParas(text,first,o={}){const out=[];let lead=first||null;
  segs(fixNegAll(text)).forEach(g=>{if(g.fig){if(lead){out.push({runs:lead,j:1,keep:1,after:40,...o});lead=null}out.push({runs:[{rich:g.s}],c:1,keep:1,before:40,after:60})}
   else g.s.split('\n').forEach(ln=>{out.push({runs:[...(lead||[]),{rich:ln}],j:1,keep:1,after:40,...o});lead=null})});
  if(lead)out.push({runs:lead,j:1,keep:1,after:40,...o});return out}
-function qParas(label,q,body){return[...richParas(q.text,[{t:label+' ',b:1}]),...body]}
+function qParas(label,q,body){const m=String(q.text??'').match(/\n[ \t]*(Nguồn: [^\n]+?)\s*$/);return[...richParas(m?q.text.slice(0,m.index):q.text,[{t:label+' ',b:1}]),...body,...(m?[{runs:[{t:m[1],i:1,sz:8,color:'666666'}],r:1,after:40}]:[])]}
 function examBlocks(ex,c,withKey){
  const nCau=c.TN.length+c.DS.length+c.TLN.length+ex.qids.TL.length;const B=headBlocks(ex,withKey?null:c.code,nCau);const k=keyOf(ex,c.code);
  if(withKey)B.push({t:'ĐỀ GỐC KÈM ĐÁP ÁN VÀ LỜI GIẢI (lưu hành nội bộ, không phát cho thí sinh)',c:1,b:1,sz:12,after:120});
  if(c.TN.length){B.push(partHead(['PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn. ','Thí sinh trả lời từ câu 1 đến câu '+c.TN.length+'. Mỗi câu hỏi thí sinh chỉ chọn một phương án.']));c.TN.forEach((o,i)=>{const q=qById(o.id);if(!q)return;B.push(...qParas('Câu '+(i+1)+'.',q,optParas(o.perm.map(p=>q.opts[p]),['A.','B.','C.','D.'])));if(withKey)B.push({runs:[{t:'Đáp án: '+k.TN[i]+'. ',b:1,color:'C00000'},{rich:q.sol||''}],ind:283,after:60})})}
- if(c.DS.length){B.push(partHead(['PHẦN II. Câu trắc nghiệm đúng sai. ','Thí sinh trả lời từ câu 1 đến câu '+c.DS.length+'. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.']));c.DS.forEach((id,i)=>{const q=qById(id);if(!q)return;B.push(...qParas('Câu '+(i+1)+'.',q,q.opts.map((x,j)=>({runs:[{t:'abcd'[j]+') ',b:1},{rich:x}],ind:283,after:20}))));if(withKey)B.push({runs:[{t:'Đáp án: '+q.ans.split('').map((x,j)=>'abcd'[j]+') '+(x==='Đ'?'Đúng':'Sai')).join('; ')+'. ',b:1,color:'C00000'},{rich:q.sol||''}],ind:283,after:60})})}
+ if(c.DS.length){B.push(partHead(['PHẦN II. Câu trắc nghiệm đúng sai. ','Thí sinh trả lời từ câu 1 đến câu '+c.DS.length+'. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai.']));c.DS.forEach((id,i)=>{const q=qById(id);if(!q)return;B.push(...qParas('Câu '+(i+1)+'.',q,q.opts.map((x,j)=>({runs:[{t:'abcd'[j]+') ',b:1},{rich:x}],ind:283,after:20,j:1}))));if(withKey)B.push({runs:[{t:'Đáp án: '+q.ans.split('').map((x,j)=>'abcd'[j]+') '+(x==='Đ'?'Đúng':'Sai')).join('; ')+'. ',b:1,color:'C00000'},{rich:q.sol||''}],ind:283,after:60})})}
  if(c.TLN.length){B.push(partHead(['PHẦN III. Câu trắc nghiệm trả lời ngắn. ','Thí sinh trả lời từ câu 1 đến câu '+c.TLN.length+'.']));c.TLN.forEach((id,i)=>{const q=qById(id);if(!q)return;B.push(...qParas('Câu '+(i+1)+'.',q,[]));if(withKey)B.push({runs:[{t:'Đáp án: '+q.ans+'. ',b:1,color:'C00000'},{rich:q.sol||''}],ind:283,after:60})})}
  if(ex.qids.TL.length){B.push(partHead(['PHẦN TỰ LUẬN','']));ex.qids.TL.forEach((id,i)=>{const q=qById(id);if(!q)return;B.push(...qParas('Câu '+(i+1)+(q.pts?' ('+vn(q.pts)+' điểm)':'')+'.',q,[]));if(withKey)B.push({runs:[{t:'Hướng dẫn chấm: ',b:1,color:'C00000'},{rich:q.ans||q.sol||''}],ind:283,after:60})})}
  B.push({t:'------ HẾT ------',c:1,b:1,before:160,after:40});const note=headOf(ex).note;if(note)B.push({t:'- '+note,c:1,i:1,sz:11});
