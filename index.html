@@ -606,8 +606,9 @@ function makeCodes(S,ex,n,start,shQ,shO){const keep=id=>(S.questions.find(q=>q.i
 /* ---------- phiên bản và nhật ký cập nhật ---------- */
 /* logo: hai trang sách mở tạo chữ E, tia sáng AI là nét giữa */
 const BRAND='<div class="brand"><i><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#fff" d="M9 30.5C9 12 26 6 55 7V17C34 16 22 20 20 30.5Z"/><path fill="#4fb3e8" d="M9 33.5C9 52 26 58 55 57V47C34 48 22 44 20 33.5Z"/><path fill="#ff7a1a" d="M42 17.5Q44.9 29.1 56.5 32Q44.9 34.9 42 46.5Q39.1 34.9 27.5 32Q39.1 29.1 42 17.5Z"/></svg></i>EduHub</div>';
-const APPV='1.25.0';
+const APPV='1.25.1';
 const CHANGES=[
+ {v:'1.25.1',d:'02/01/2027',items:['Sửa lỗi thẻ EduHub mở từ lâu ghi đè bản mới trên Google Drive làm mất câu hỏi','Hình chóp, lăng trụ, hộp do AI soạn: phần mềm tự tính nét đứt, nét liền từ toạ độ 3D']},
  {v:'1.25.0',d:'02/01/2027',items:['Mức độ câu hỏi có 4 mức: Biết, Hiểu, Vận dụng thấp, Vận dụng cao','Ma trận đề và bảng xuất Word tách riêng Vận dụng thấp, Vận dụng cao']},
  {v:'1.24.1',d:'02/01/2027',items:['Nguồn trích dẫn hiện chữ nhỏ ở góc phải dưới câu hỏi (cả trên web và khi xuất Word)','Nội dung câu hỏi và phương án được canh đều']},
  {v:'1.24.0',d:'30/12/2026',items:['Dữ liệu trên máy chuyển sang kho IndexedDB: chứa được nhiều câu hỏi và hình hơn hẳn mức 5 MB trước đây']},
@@ -662,7 +663,7 @@ const KV={use:false,size:0,quota:0,dbp:null,
 /* dấu vân tay của bản cũ trong localStorage, để biết bản cũ có ghi thêm sau khi chuyển kho hay không */
 const sig=t=>{if(t==null)return'none';let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return t.length+':'+h};
 let writeWarned=0;const writeFail=()=>{if(!writeWarned++)setTimeout(()=>toast('Không ghi được dữ liệu vào máy này (bộ nhớ đầy hoặc bị chặn). Hãy tải bản sao lưu ngay.'),0)};
-function putState(t){if(!KV.use){try{localStorage.setItem(K,t)}catch(e){writeFail()}return}
+function putState(t){claimTab();if(!KV.use){try{localStorage.setItem(K,t)}catch(e){writeFail()}return}
  KV.size=t.length;KV.set(K,t).then(()=>{if(!localStorage.getItem('eduhub.kv'))try{localStorage.setItem('eduhub.kv',sig(localStorage.getItem(K)))}catch(e){}},writeFail)}
 let S,raw=null;const moved=localStorage.getItem('eduhub.kv'),oldRaw=localStorage.getItem(K);
 try{raw=await KV.get(K);KV.use=true}catch(e){}
@@ -679,7 +680,12 @@ if(KV.use){KV.size=(raw||'').length;try{navigator.storage?.persist?.();navigator
 const EDUHUB_API='https://script.google.com/macros/s/AKfycbxL8evIu3p3hE0I80JtyIXkr_tLbN6T0RDPzA7AXmoKgU9X8mlwQH5KlcBTRr4sc5bjtw/exec';/* Sau khi triển khai Apps Script, dán URL ứng dụng web vào giữa hai dấu nháy: mọi máy, kể cả máy học sinh, tự nối vào máy chủ */
 const QAPI=(()=>{try{return new URLSearchParams(location.search).get('api')||''}catch(e){return''}})();
 const HOSTED=!!window.__EH_EXEC||!(window.claude&&window.claude.use)&&(location.protocol==='https:'||/[?&]hosted=1/.test(location.search));
-const CL={get c(){try{return JSON.parse(localStorage.getItem('eduhub.api')||'null')||{}}catch(e){return{}}},set(o){try{localStorage.setItem('eduhub.api',JSON.stringify({...this.c,...o}))}catch(e){}},
+/* Mỗi thẻ tự nhớ đang giữ bản thứ mấy trên Drive (TAB) và bản gốc để so sánh (TBASE). Trước 1.25.1 các thẻ dùng chung số này trong localStorage, thẻ mở từ lâu tưởng mình có bản mới nhất nên ghi đè mất câu hỏi. */
+const clLS=()=>{try{return JSON.parse(localStorage.getItem('eduhub.api')||'null')||{}}catch(e){return{}}},TID=Math.random().toString(36).slice(2);
+const TAB={ver:clLS().ver,dirty:clLS().dirty};let TBASE=localStorage.getItem('eduhub.base');
+/* dữ liệu trong kho máy là của thẻ này thì số bản và bản gốc trong localStorage cũng phải là của thẻ này */
+function claimTab(){try{if(localStorage.getItem('eduhub.own')===TID)return 0;localStorage.setItem('eduhub.own',TID);localStorage.setItem('eduhub.api',JSON.stringify({...clLS(),...TAB}));if(TBASE!=null)localStorage.setItem('eduhub.base',TBASE);else localStorage.removeItem('eduhub.base');return 1}catch(e){return 0}}
+const CL={get c(){return{...clLS(),...TAB}},set(o){for(const k of['ver','dirty'])if(k in o)TAB[k]=o[k];try{const own=localStorage.getItem('eduhub.own')===TID,{ver,dirty,...r}=o;localStorage.setItem('eduhub.api',JSON.stringify({...clLS(),...r,...(own?TAB:{})}))}catch(e){}},
  get url(){return this.c.url||EDUHUB_API||QAPI},get key(){return this.c.key||''},
  on(){return /^https:\/\/script\.google(usercontent)?\.com\//.test(this.url)||/^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(this.url)},tOn(){return this.on()&&!!this.key}};
 let cloudT=0,cloudBusy=0,cloudLast='';
@@ -850,7 +856,8 @@ const MSKIP=new Set(['me','cur']);
 const idArr=v=>Array.isArray(v)&&v.length>0&&v.every(x=>x&&typeof x==='object'&&'id' in x);
 const pObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 function baseOf(st){const b={};for(const k in st){if(MSKIP.has(k))continue;const v=st[k];if(idArr(v))b[k]={i:Object.fromEntries(v.map(x=>[x.id,hsh(JSON.stringify(x))]))};else if(pObj(v))b[k]={i:Object.fromEntries(Object.keys(v).map(x=>[x,hsh(JSON.stringify(v[x]))]))};b[k]=b[k]||{};b[k].h=hsh(JSON.stringify(v??null))}return b}
-function syncBase(st){try{localStorage.setItem('eduhub.base',JSON.stringify(baseOf(st)))}catch(e){}}
+function syncBase(st){TBASE=JSON.stringify(baseOf(st));try{if(localStorage.getItem('eduhub.own')===TID)localStorage.setItem('eduhub.base',TBASE)}catch(e){}}
+const tabBase=()=>{try{return JSON.parse(TBASE||'null')}catch(e){return null}};
 function mergeState(loc,srv,base){base=base||{};const out={...srv};
  for(const k of new Set([...Object.keys(loc),...Object.keys(srv)])){if(MSKIP.has(k)){out[k]=loc[k];continue}if(!(k in srv)){out[k]=loc[k];continue}if(!(k in loc))continue;
   const L=loc[k],R=srv[k],B=base[k]||{},bi=B.i||{},J=x=>hsh(JSON.stringify(x??null));
@@ -870,9 +877,9 @@ function useState(d){const mu=S.users.find(x=>x.id===S.me);let me=S.me;const cur
 async function cloudPush(force){if(!CL.tOn()||isStu())return;if(!force&&!CL.c.ver){if(!U._first)cloudPull(false);return}let data=JSON.stringify(S);if(!force&&data===cloudLast){if(CL.c.dirty)CL.set({dirty:0});return}if(cloudBusy){if(!cloudT)cloudT=setTimeout(()=>{cloudT=0;cloudPush(force)},3000);return}
  cloudBusy=1;CL.set({dirty:1});U.cs='Đang lưu lên Drive…';cloudBadge();let merged=0;
  try{let r=await api('state.put',{base:CL.c.ver||0,force:!!force,data},1);
-  for(let k=0;r.conflict&&k<2;k++){const g=await api('state.get',{},1);let srv=null;try{srv=JSON.parse(g.data||'null')}catch(e){}if(!srv||srv.v!==1)break;useState(mergeState(S,srv,lsGet('eduhub.base')));syncBase(srv);merged=1;data=JSON.stringify(S);r=await api('state.put',{base:g.ver,data},1)}
+  for(let k=0;r.conflict&&k<2;k++){const g=await api('state.get',{},1);let srv=null;try{srv=JSON.parse(g.data||'null')}catch(e){}if(!srv||srv.v!==1)break;useState(mergeState(S,srv,tabBase()));syncBase(srv);merged=1;data=JSON.stringify(S);r=await api('state.put',{base:g.ver,data},1)}
   if(r.conflict){U.cs='Drive có bản mới hơn';toast('Trên Google Drive có bản mới hơn do máy khác lưu.','Tải về',()=>cloudPull(true))}
-  else{cloudLast=data;syncBase(JSON.parse(data));CL.set({ver:r.ver,dirty:0,at:Date.now()});U.cs='Đã lưu lên Drive lúc '+fT(Date.now()).slice(0,5);phLater();if(merged){render();toast('Đã gộp thay đổi của máy này với thay đổi mới trên Drive.')}}}
+  else{cloudLast=data;syncBase(JSON.parse(data));CL.set({ver:r.ver,dirty:0,at:Date.now()});if(localStorage.getItem('eduhub.own')!==TID)putState(data);U.cs='Đã lưu lên Drive lúc '+fT(Date.now()).slice(0,5);phLater();if(merged){render();toast('Đã gộp thay đổi của máy này với thay đổi mới trên Drive.')}}}
  catch(e){U.cs='Chưa lưu được lên Drive';if(force)toast(e.message)}finally{cloudBusy=0;cloudBadge()}}
 let pulling=0;async function cloudPull(force){if(!CL.tOn()||isStu()||pulling||(cloudBusy&&!force))return;pulling=1;try{await cloudPull0(force)}finally{pulling=0}}
 async function cloudPull0(force){
@@ -881,7 +888,7 @@ async function cloudPull0(force){
   if(!force&&r.ver<=(c.ver||0)){if(c.dirty)cloudPush();U.cs=U.cs||'Đã kết nối';cloudBadge();return}
   let d;try{d=JSON.parse(r.data)}catch(e){toast('Dữ liệu trên Drive bị hỏng, chưa tải về.');return}if(!d||d.v!==1){toast('Tệp trên Drive không phải dữ liệu EduHub.');return}
   if(!c.ver&&!force){if(!S.me)return;U._first={d,ver:r.ver};openM('Máy này lần đầu nối Google Drive',`<p style="margin:0 0 10px">Trên Drive đã có dữ liệu chung (lần lưu thứ ${r.ver}: ${(d.questions||[]).length} câu hỏi, ${(d.exams||[]).length} bài kiểm tra). Máy này cũng đang có dữ liệu riêng (${S.questions.length} câu hỏi, ${S.exams.length} bài kiểm tra).</p><p class="sm" style="margin:0 0 12px"><b>Dùng dữ liệu trên Drive</b> khi máy này chỉ có dữ liệu mẫu hoặc đã dùng ở máy khác. <b>Gộp vào Drive</b> khi máy này có câu hỏi, bài kiểm tra thật chưa có trên Drive (câu hỏi giống nhau có thể bị lặp, dùng Soát lỗi để lọc trùng). Nên tải bản sao lưu trước khi chọn.</p><div class="btns"><button class="btn ac" data-act="cfirst" data-v="srv">Dùng dữ liệu trên Drive</button><button class="btn o" data-act="cfirst" data-v="merge">Gộp dữ liệu máy này vào Drive</button><button class="btn o" data-act="bkdl">Tải bản sao lưu</button></div>`);return}
-  if(c.dirty&&JSON.stringify(S)!==cloudLast){useState(mergeState(S,d,lsGet('eduhub.base')));syncBase(d);CL.set({ver:r.ver,dirty:1});U.cs='Đã gộp với bản trên Drive';render();toast('Đã gộp thay đổi của máy này với bản mới trên Drive.');cloudPush();return}
+  if(c.dirty&&JSON.stringify(S)!==cloudLast){useState(mergeState(S,d,tabBase()));syncBase(d);CL.set({ver:r.ver,dirty:1});U.cs='Đã gộp với bản trên Drive';render();toast('Đã gộp thay đổi của máy này với bản mới trên Drive.');cloudPush();return}
   useState(d);syncBase(d);CL.set({ver:r.ver,dirty:0});U.cs='Đã tải bản mới nhất từ Drive';render();if(force||c.ver)toast('Đã tải dữ liệu mới nhất từ Google Drive.')}
  catch(e){U.cs='Chưa kết nối được Drive';cloudBadge();if(force)toast(e.message)}}
 /* tự lấy thay đổi của đồng nghiệp (câu được duyệt, câu gửi lên) mỗi 2 phút khi đang mở trang */
@@ -1540,7 +1547,7 @@ function fromAI(arr,ctx,src){
 /* yêu cầu vẽ hình: chỉ gửi khi môn và chủ đề có thể cần, mỗi loại một đoạn, để đỡ tốn Xu */
 const HINHD={
  h:`"hinh":{"loai":"hinh","diem":{"A":[0,4],"B":[0,0],"C":[3,0],"H":["chan","B","A","C"]},"doan":[["A","B"],["B","C"],["C","A"],["B","H"]],"net_dut":[],"tron":[{"tam":"O","qua":"A"}],"vuong":[["A","B","C"]],"bang":[[["M","A"],["M","B"]]],"goc":[["B","A","C","60°"]],"nhan":[["A","B","4 cm"]]}: chỉ ghi trường cần dùng. Toạ độ khớp số đo trong đề. Điểm dựng: ["trung","A","B"]; ["chan","P","A","B"] chân vuông góc từ P xuống AB; ["giao","A","B","C","D"]; ["ngoai"|"noi","A","B","C"] tâm đường tròn; ["pg","A","B","C"] chân phân giác góc A. "vuong" và "goc": đỉnh ghi giữa. "bang": nhóm đoạn bằng nhau.`,
- k:`Hình chóp, lăng trụ, hộp: thêm "khong_gian":true, tự cho toạ độ hình chiếu, cạnh khuất chỉ để ở "net_dut".`,
+ k:`Hình chóp, lăng trụ, hộp: "hinh":{"loai":"khoi","diem":{"A":[0,0,0],"B":[0,-3,0],"C":[3,-3,0],"D":[3,0,0],"S":[0,0,4],"H":["chan","A","S","B"]},"khoi":["S","A","B","C","D"],"doan":[["A","C"],["A","H"]],"vuong":[["S","A","D"]],"nhan":[["B","C","a"]]}. Toạ độ 3D: x sang phải, y ra sau, z lên trên; đáy ABCD đặt A sau trái, B trước trái, C trước phải, D sau phải; đáy tam giác đặt A trái, B trước, C phải. "khoi" là các đỉnh, "doan" là đoạn kẻ thêm. Điểm dựng: ["trung","A","B"], ["tam","A","B","C"], ["chan","P","A","B"], ["giao","A","C","B","D"]. KHÔNG khai nét đứt: phần mềm tự tính.`,
  d:`Đồ thị: "hinh":{"loai":"do_thi","khung":[-3,3,-2,5],"ham":["x^2-2x"],"diem":{"A":[1,-1]},"giong":["A"]}; hàm chỉ dùng x + - * / ^ sqrt sin cos tan abs ln log exp.`,
  t:`Nón, trụ, cầu: "hinh":{"loai":"non","r":"R","h":"h","l":"l"} hoặc "tru" (r, h) hoặc "cau" (r); chỉ ghi nhãn đề đã cho.`};
 function hinhQ(subj,topic){const t=String(topic??''),any=topic==null,f=k=>any||k.test(t),o=[];
@@ -1564,12 +1571,78 @@ function fnOf(src){const t=String(src).replace(/^\s*(y|f\(x\))\s*=/,'').replace(
   if(r[0]==='|'){i++;bar++;const a=add();bar--;if(t[i++]!=='|')bad();return x=>Math.abs(a(x))}return bad()};
  const f=add();if(i<t.length)bad();return f}
 /* trả về {svg,w,h} hoặc ném lỗi (kèm lí do cho giáo viên) khi hình không khớp */
+const VK={};
+/* ---------- hình không gian: nét đứt, nét liền tính từ toạ độ 3D, ba lớp kiểm tra; không nhận nét gõ tay ---------- */
+(function(root){
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],add=(a,b,t=1)=>[a[0]+b[0]*t,a[1]+b[1]*t,a[2]+b[2]*t];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),uni=a=>{const l=len(a);return[a[0]/l,a[1]/l,a[2]/l]};
+const loi=m=>{throw new Error(m)};
+function dungDiem(D){const P={},ban=new Set();
+ const pt=n=>{if(P[n])return P[n];const v=D[n];if(!v)loi('thiếu điểm '+n);if(typeof v[0]==='number')return P[n]=v.slice();
+  if(ban.has(n))loi('điểm '+n+' dựng vòng lặp');ban.add(n);const[k,...a]=v,q=a.filter(x=>typeof x==='string').map(pt),t=a.find(x=>typeof x==='number');let r;
+  if(k==='trung')r=[0,1,2].map(i=>(q[0][i]+q[1][i])/2);
+  else if(k==='tam')r=[0,1,2].map(i=>q.reduce((s,p)=>s+p[i],0)/q.length);
+  else if(k==='chia')r=add(q[0],sub(q[1],q[0]),t);
+  else if(k==='chan'){const[p,a1,b1,c1]=q;if(c1){const n=uni(cross(sub(b1,a1),sub(c1,a1)));r=add(p,n,-dot(sub(p,a1),n))}else{const d=sub(b1,a1);r=add(a1,d,dot(sub(p,a1),d)/dot(d,d))}}
+  else if(k==='giao'){const[a1,b1,c1,d1]=q,u=sub(b1,a1),w=sub(d1,c1),n=cross(u,w),nn=dot(n,n);if(nn<1e-12)loi('hai đường song song ở '+n);if(Math.abs(dot(sub(c1,a1),n))>1e-6*Math.sqrt(nn))loi('hai đường chéo nhau, không có giao điểm '+k);r=add(a1,u,dot(cross(sub(c1,a1),w),n)/nn)}
+  else loi('không có phép dựng '+k);
+  ban.delete(n);return P[n]=r};
+ Object.keys(D).forEach(pt);return P}
+/* bao lồi: mọi mặt phẳng qua 3 đỉnh mà các đỉnh còn lại nằm một phía; gộp đỉnh đồng phẳng */
+function matLoi(V,P){const S=Math.max(...V.map(a=>Math.max(...V.map(b=>len(sub(P[a],P[b]))))))||1,e=1e-7*S,F=[],da=new Set();
+ for(let i=0;i<V.length;i++)for(let j=i+1;j<V.length;j++)for(let k=j+1;k<V.length;k++){let n=cross(sub(P[V[j]],P[V[i]]),sub(P[V[k]],P[V[i]]));if(len(n)<e*S)continue;n=uni(n);let d=dot(n,P[V[i]]);
+  const s=V.map(v=>dot(n,P[v])-d);if(s.some(x=>x>e)&&s.some(x=>x<-e))continue;if(s.every(x=>Math.abs(x)<=e))loi('khối bị bẹp: các đỉnh đồng phẳng');if(s.some(x=>x>e)){n=n.map(x=>-x);d=-d}
+  const on=V.filter((v,q)=>Math.abs(s[q])<=e),key=on.slice().sort().join('|');if(da.has(key))continue;da.add(key);
+  const c=[0,1,2].map(t=>on.reduce((a,v)=>a+P[v][t],0)/on.length),u=uni(sub(P[on[0]],c)),w=cross(n,u);on.sort((a,b)=>{const g=v=>Math.atan2(dot(sub(P[v],c),w),dot(sub(P[v],c),u));return g(a)-g(b)});F.push({v:on,n,d})}
+ const co=new Set(F.flatMap(f=>f.v));V.forEach(v=>{if(!co.has(v))loi('đỉnh '+v+' nằm trong khối, không phải đỉnh')});return F}
+function veKhoi(h){const P=dungDiem(h.diem),K=(Array.isArray(h.khoi[0])?h.khoi:[h.khoi]).map(V=>({V,F:matLoi(V,P)}));
+ const E=new Map(),them=(a,b)=>{const k=[a,b].sort().join('|');if(!E.has(k))E.set(k,[a,b])};
+ if(h.canh)h.canh.forEach(c=>them(...c));else K.forEach(k=>k.F.forEach(f=>f.v.forEach((a,i)=>them(a,f.v[(i+1)%f.v.length]))));
+ (h.doan||[]).forEach(([a,b])=>{if(!P[a]||!P[b])loi('đoạn '+a+b+' có điểm chưa khai');them(a,b)});
+ (h.vuong||[]).forEach(([a,o,b])=>{const c=dot(uni(sub(P[a],P[o])),uni(sub(P[b],P[o])));if(Math.abs(c)>1e-6)loi('góc '+a+o+b+' không vuông')});
+ const segs=[...E.values()],tron=Object.keys(P).filter(n=>!(h.chiDung||[]).includes(n));
+ const chieu=(g,k)=>{const c=k*Math.cos(g*Math.PI/180),s=k*Math.sin(g*Math.PI/180);return{f:p=>[p[0]+c*p[1],-(p[2]+s*p[1])],mat:[c,-1,s]}};/* mat: hướng từ vật tới mắt */
+ /* chọn góc nhìn: phạt khi điểm sát đoạn khác hoặc hai đoạn chung đầu gần trùng */
+ const d2=(p,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],l=x*x+y*y||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/l));return Math.hypot(p[0]-a[0]-t*x,p[1]-a[1]-t*y)};
+ const thang=(n,a,b)=>len(cross(sub(P[n],P[a]),sub(P[b],P[a])))<1e-6*Math.pow(len(sub(P[b],P[a]))||1,1)*Math.max(1,len(sub(P[n],P[a])));
+ const diemNhin=(g,k)=>{const{f}=chieu(g,k),Q={};tron.forEach(n=>Q[n]=f(P[n]));const xs=tron.map(n=>Q[n][0]),ys=tron.map(n=>Q[n][1]),S=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));let m=.07,g0=14;
+  tron.forEach(n=>segs.forEach(([a,b])=>{if(n===a||n===b||thang(n,a,b))return;m=Math.min(m,d2(Q[n],Q[a],Q[b])/S)}));
+  for(let i=0;i<segs.length;i++)for(let j=i+1;j<segs.length;j++){const o=segs[i].find(x=>segs[j].includes(x));if(!o)continue;const a=segs[i].find(x=>x!==o),b=segs[j].find(x=>x!==o);if(thang(a,o,b))continue;const u=[Q[a][0]-Q[o][0],Q[a][1]-Q[o][1]],w=[Q[b][0]-Q[o][0],Q[b][1]-Q[o][1]];const z=Math.abs(Math.atan2(u[0]*w[1]-u[1]*w[0],u[0]*w[0]+u[1]*w[1]))*180/Math.PI;g0=Math.min(g0,z,(180-z)*2)}/* 180-z: hai đoạn khác phương không được trông như thẳng hàng */
+  return m/.07*2+g0/14*2-Math.abs(g-42)/60-Math.abs(k-.5)*1.2};
+ let N=h.nhin;if(!N){let b=-9;for(let g=22;g<=70;g+=4)for(let k=.34;k<=.72;k+=.04){const s=diemNhin(g,k);if(s>b+1e-9){b=s;N={goc:g,k}}}}
+ const{f,mat}=chieu(N.goc,N.k),cd=Math.max(...tron.flatMap(a=>tron.map(b=>len(sub(P[a],P[b])))))||1;
+ /* LỚP 1: bắn tia từ điểm tới mắt; đi qua phần trong của khối thì điểm bị khuất */
+ const day=p=>Math.max(...K.map(({F})=>{let t0=0,t1=1e9;for(const q of F){const a=dot(q.n,mat),s=q.d-dot(q.n,p);if(Math.abs(a)<1e-9){if(s<=1e-9*cd)return 0}else if(a>0)t1=Math.min(t1,s/a);else t0=Math.max(t0,s/a)}return Math.max(0,t1-t0)})),khuat=p=>day(p)>1e-5*cd;/* day = bề dày khối che trước mắt */
+ const manh=(a,b)=>{const A=P[a],d=sub(P[b],A),n=240,at=t=>khuat(add(A,d,t)),r=[];let t0=0,s=at(.5/n);for(let i=1;i<n;i++){const u=(i+.5)/n,v=at(u);if(v!==s){let lo=u-1/n,hi=u;for(let j=0;j<30;j++){const m=(lo+hi)/2;at(m)===s?lo=m:hi=m}r.push([t0,lo,s]);t0=lo;s=v}}r.push([t0,1,s]);return r};
+ const ve=segs.map(([a,b])=>({a,b,m:manh(a,b)}));
+ /* LỚP 2 (một khối lồi): đoạn có hai đầu cùng thuộc một mặt nhìn thấy thì liền, còn lại đứt. LỚP 3: cạnh ở đường viền ngoài phải liền */
+ if(K.length===1){const F=K[0].F,tren=(p,q)=>Math.abs(dot(q.n,p)-q.d)<1e-6*cd,trongKhoi=p=>F.every(q=>dot(q.n,p)<=q.d+1e-6*cd);
+  ve.forEach(s=>{if(!trongKhoi(P[s.a])||!trongKhoi(P[s.b]))return;const thay=F.some(q=>dot(q.n,mat)>1e-9&&tren(P[s.a],q)&&tren(P[s.b],q)),d=sub(P[s.b],P[s.a]);
+   for(const t of[.2,.35,.5,.65,.8]){const e=day(add(P[s.a],d,t));if(thay?e>1e-6*cd:e<1e-9*cd)loi('hai cách tính khuất không khớp ở '+s.a+s.b)}s.m=[[0,1,!thay]]});
+  const Q=K[0].V.map(v=>[v,f(P[v])]);ve.forEach(s=>{if(!K[0].V.includes(s.a)||!K[0].V.includes(s.b))return;const a=f(P[s.a]),b=f(P[s.b]),z=Q.map(([,p])=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]));if((z.every(x=>x>=-1e-9)||z.every(x=>x<=1e-9))&&s.m.some(x=>x[2]))loi('cạnh viền '+s.a+s.b+' bị vẽ đứt')})}
+ /* dựng SVG */
+ const X=tron.map(n=>f(P[n])),x0=Math.min(...X.map(p=>p[0])),x1=Math.max(...X.map(p=>p[0])),y0=Math.min(...X.map(p=>p[1])),y1=Math.max(...X.map(p=>p[1])),sc=Math.min((h.rong||330)/(x1-x0),(h.cao||290)/(y1-y0)),L=42,W=(x1-x0)*sc+2*L,H=(y1-y0)*sc+2*L;
+ const q=p=>{const r=f(p);return[(r[0]-x0)*sc+L,(r[1]-y0)*sc+L]},r1=v=>Math.round(v*10)/10,MAU='#1b2a3a';let o='';
+ const ln=(a,b,d,w,c)=>`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" stroke="${c||MAU}" stroke-width="${w||2}" stroke-linecap="round"${d?' stroke-dasharray="7 6"':''}/>`;
+ (h.to||[]).forEach(v=>o+=`<polygon points="${v.map(n=>q(P[n]).map(r1).join(',')).join(' ')}" fill="#4f8fd0" fill-opacity=".16"/>`);
+ ve.forEach(s=>s.m.forEach(([a,b,k])=>{const d=sub(P[s.b],P[s.a]);o+=ln(q(add(P[s.a],d,a)),q(add(P[s.a],d,b)),k)}));
+ const m=11/sc;(h.vuong||[]).forEach(([a,c,b])=>{const u=uni(sub(P[a],P[c])),w=uni(sub(P[b],P[c])),dai=v=>{const z=q(add(P[c],v,m)),y=q(P[c]);return Math.hypot(z[0]-y[0],z[1]-y[1])},mu=m*Math.min(1.8,11/dai(u)),mw=m*Math.min(1.8,11/dai(w)),p1=add(P[c],u,mu),p3=add(P[c],w,mw),p2=add(p1,w,mw);o+=ln(q(p1),q(p2),0,1.2)+ln(q(p2),q(p3),0,1.2)});
+ const SS=segs.map(([a,b])=>[q(P[a]),q(P[b])]),chu=[];
+ const tx=(x,y,t,s,i,c)=>`<text x="${r1(x)}" y="${r1(y)}" font-family="'Times New Roman',Times,serif" font-size="${s}"${i?' font-style="italic"':''} text-anchor="middle" dominant-baseline="central" fill="${c||MAU}" stroke="#fff" stroke-width="4" paint-order="stroke">${t}</text>`;
+ const hien=tron.filter(n=>!(h.an||[]).includes(n));hien.forEach(n=>{const c=q(P[n]);o+=`<circle cx="${r1(c[0])}" cy="${r1(c[1])}" r="3.2" fill="${MAU}"/>`});
+ const dat=(c,rs,cam)=>{let b=null,bv=-1e9;for(const r of rs)for(let i=0;i<32;i++){const a=i*Math.PI/16-Math.PI/2,p=[c[0]+r*Math.cos(a),c[1]+r*Math.sin(a)];if(p[0]<11||p[1]<11||p[0]>W-11||p[1]>H-11)continue;const d=Math.min(15,...SS.map(s=>d2(p,s[0],s[1]))),g=Math.min(24,...chu.map(z=>Math.hypot(z[0]-p[0],z[1]-p[1]))),t=Math.min(18,...hien.map(z=>{const y=q(P[z]);return Math.hypot(y[0]-p[0],y[1]-p[1])}));const v=d*1.5+g+t-r*.25;if(v>bv){bv=v;b=p}}chu.push(b);return b};
+ hien.forEach(n=>{const p=dat(q(P[n]),[17,21,26]);o+=tx(p[0],p[1],((h.ten||{})[n]||n).replace(/'/g,'′'),21,1)});
+ (h.nhan||[]).forEach(([a,b,t])=>{const A=q(P[a]),B=q(P[b]),l=Math.hypot(B[0]-A[0],B[1]-A[1]),nx=-(B[1]-A[1])/l,ny=(B[0]-A[0])/l,M=[(A[0]+B[0])/2,(A[1]+B[1])/2],g=12+4.4*Math.max(0,String(t).length-1)*Math.abs(nx);let b0,bv=-1;for(const s of[g,-g]){const p=[M[0]+nx*s,M[1]+ny*s],v=Math.min(40,...SS.map(z=>d2(p,z[0],z[1])),...chu.map(z=>Math.hypot(z[0]-p[0],z[1]-p[1])))+(Math.hypot(p[0]-W/2,p[1]-H/2)>Math.hypot(M[0]-W/2,M[1]-H/2)?6:0);if(v>bv){bv=v;b0=p}}chu.push(b0);o+=tx(b0[0],b0[1],t,18,/^[a-z0-9√]*$/.test(t),'#c0392b')});
+ const w=Math.round(W),hh=Math.round(H);return{w,h:hh,nhin:N,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${hh}" viewBox="0 0 ${w} ${hh}"><rect width="100%" height="100%" fill="#fff"/>${o}</svg>`,
+  bao:ve.map(s=>({doan:s.a+s.b,net:s.m.length>1?'liền một phần':s.m[0][2]?'đứt':'liền'}))}}
+root.veKhoi=veKhoi;
+})(VK);
 function figSVG(h){const K='#1b2a3a',FN="font-family=\"'Times New Roman',Times,serif\"",r2=v=>Math.round(v*100)/100,no=m=>{throw new Error(m)};
  const lab=s=>String(s??'').replace(/\$/g,'').replace(/\^?\{?\\circ\}?/g,'°').replace(/\\sqrt\{([^{}]*)\}/g,'√$1').replace(/\\widehat|\\angle/g,'').replace(/[\\{}]/g,'').trim().slice(0,24);
  const T=(x,y,s,o={})=>`<text x="${r2(x)}" y="${r2(y)}" ${FN} font-size="${o.sz||19}" ${o.i===0?'':'font-style="italic"'} text-anchor="${o.a||'middle'}" dominant-baseline="central" fill="${o.c||K}" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(lab(s))}</text>`;
  const Ln=(a,b,d,w)=>`<line x1="${r2(a[0])}" y1="${r2(a[1])}" x2="${r2(b[0])}" y2="${r2(b[1])}" stroke="${K}" stroke-width="${w||1.8}" stroke-linecap="round"${d?' stroke-dasharray="6 5"':''}/>`;
  const wrap=(w,hh,b)=>({w:Math.round(w),h:Math.round(hh),svg:`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(w)}" height="${Math.round(hh)}" viewBox="0 0 ${r2(w)} ${r2(hh)}"><rect width="100%" height="100%" fill="#fff"/>${b}</svg>`});
- const kind=String(h.loai||'hinh');
+ const kind=String(h.loai||'hinh');if(kind==='khoi')return VK.veKhoi(h);if(h.khong_gian)no('hình không gian phải khai bằng toạ độ 3D (loai "khoi")');
  if(kind==='non'||kind==='tru'||kind==='cau'){const cx=150,rx=88,ry=28;let b='';const arc=(y,top,d)=>`<path d="M${cx-rx} ${y}A${rx} ${ry} 0 0 ${top?1:0} ${cx+rx} ${y}" fill="none" stroke="${K}" stroke-width="1.8"${d?' stroke-dasharray="6 5"':''}/>`;const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${K}"/>`;
   if(kind==='cau'){const cy=130,R=100;b=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${K}" stroke-width="1.8"/><path d="M${cx-R} ${cy}A${R} 28 0 0 1 ${cx+R} ${cy}" fill="none" stroke="${K}" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M${cx-R} ${cy}A${R} 28 0 0 0 ${cx+R} ${cy}" fill="none" stroke="${K}" stroke-width="1.6"/>`+Ln([cx,cy],[cx+R,cy],1)+dot(cx,cy)+T(cx-12,cy-10,'O')+(h.r?T(cx+R/2,cy-13,h.r):'');return wrap(300,260,b)}
   if(kind==='non'){const y0=30,y1=230;b=arc(y1,0)+arc(y1,1,1)+Ln([cx,y0],[cx-rx,y1])+Ln([cx,y0],[cx+rx,y1])+Ln([cx,y0],[cx,y1],1)+Ln([cx,y1],[cx+rx,y1],1)+`<path d="M${cx} ${y1-12}h12v12" fill="none" stroke="${K}" stroke-width="1.4"/>`+dot(cx,y1)+T(cx-13,y1+3,'O')+T(cx,y0-14,'S')+(h.h?T(cx-15,150,h.h,{a:'end'}):'')+(h.r?T(cx+50,y1-11,h.r):'')+(h.l?T(cx+58,122,h.l,{a:'start'}):'');return wrap(300,272,b)}
